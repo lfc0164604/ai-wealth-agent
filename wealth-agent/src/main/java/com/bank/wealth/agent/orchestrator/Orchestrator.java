@@ -83,6 +83,11 @@ public final class Orchestrator {
     }
 
     public Answer ask(String sessionId, String question, Consumer<String> onDelta) {
+        return ask(sessionId, question, onDelta, null);
+    }
+
+    /** defaultCustomerId：页面上选定的当前服务客户；问题里没有写客户编号时使用。 */
+    public Answer ask(String sessionId, String question, Consumer<String> onDelta, String defaultCustomerId) {
         String q = question == null ? "" : question.trim();
         TraceCollector trace = new TraceCollector("run-" + UUID.randomUUID());
         SessionState session = sessions.get(sessionId);
@@ -109,6 +114,9 @@ public final class Orchestrator {
         // 3. 槽位：抽取并并入会话；客户与产品在本轮没有提到时沿用上文
         slots.extract(q).toMap().forEach(session::putSlot);
         String customerId = IntentRouter.extractCustomerId(q);
+        if (customerId == null && defaultCustomerId != null && !defaultCustomerId.isBlank()) {
+            customerId = defaultCustomerId;
+        }
         if (customerId == null && followUp) {
             customerId = session.lastCustomerId();
         }

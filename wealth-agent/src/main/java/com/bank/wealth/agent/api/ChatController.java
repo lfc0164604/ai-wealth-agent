@@ -22,7 +22,8 @@ import reactor.core.scheduler.Schedulers;
 public class ChatController {
     private final Orchestrator orchestrator;
 
-    public record ChatRequest(String sessionId, String question) {}
+    /** customerId：页面上选定的当前服务客户，可省略；问题里没有写客户编号时使用。 */
+    public record ChatRequest(String sessionId, String question, String customerId) {}
 
     public ChatController(AgentStack stack) {
         this.orchestrator = stack.orchestrator();
@@ -31,7 +32,7 @@ public class ChatController {
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody ChatRequest req) {
         requireQuestion(req);
-        return orchestrator.ask(req.sessionId(), req.question()).toMap();
+        return orchestrator.ask(req.sessionId(), req.question(), null, req.customerId()).toMap();
     }
 
     /** 事件顺序：delta（增量文本）-> answer（完整结果）；出参带 trace_id，可调用 /api/runs/{trace_id} 回放调用链。 */
@@ -41,7 +42,7 @@ public class ChatController {
         return Flux.<ServerSentEvent<Map<String, Object>>>create(sink -> {
             try {
                 Answer a = orchestrator.ask(req.sessionId(), req.question(),
-                        delta -> sink.next(event("delta", Map.of("text", delta))));
+                        delta -> sink.next(event("delta", Map.of("text", delta))), req.customerId());
                 sink.next(event("answer", a.toMap()));
                 sink.complete();
             } catch (RuntimeException e) {

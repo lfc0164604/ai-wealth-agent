@@ -52,12 +52,36 @@ public class RunController {
                 stack.mode(), "agents", stack.experts().agents());
     }
 
+    /** 可服务的客户清单，供页面选择“当前服务客户”；数据来自测试数据目录下的 customers.json。 */
+    @GetMapping("/customers")
+    public List<Map<String, Object>> customers() throws java.io.IOException {
+        var root = com.bank.wealth.agent.config.AgentProperties.resolve(stack.props().getDataDir()).resolve("customers.json");
+        try (var in = java.nio.file.Files.newInputStream(root)) {
+            List<Map<String, Object>> out = new java.util.ArrayList<>();
+            for (var c : MAPPER.readTree(in)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("customerId", c.path("customerId").asText());
+                m.put("name", text(c, "name"));
+                m.put("riskLevel", text(c, "riskLevel"));
+                m.put("riskProfile", text(c, "riskProfile"));
+                out.add(m);
+            }
+            return out;
+        }
+    }
+
     @GetMapping("/healthz")
     public Map<String, Object> health() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("status", "UP");
         m.put("mode", stack.mode());
         return m;
+    }
+
+    /** 客户资料里的风险等级、风险画像可能为空，空值返回空串而不是字符串 "null"。 */
+    private static String text(com.fasterxml.jackson.databind.JsonNode node, String field) {
+        var v = node.get(field);
+        return v == null || v.isNull() ? "" : v.asText();
     }
 
     public static final class NotFound extends RuntimeException {
