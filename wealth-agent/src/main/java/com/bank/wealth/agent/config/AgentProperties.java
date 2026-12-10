@@ -1,0 +1,219 @@
+package com.bank.wealth.agent.config;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.core.io.ClassPathResource;
+
+/** 运行参数，全部来自 application.yml；路径为相对路径时，相对于启动时的工作目录。 */
+@ConfigurationProperties(prefix = "wealth.agent")
+public class AgentProperties {
+
+    /** auto：配置了模型密钥走大模型，否则走规则基线；也可显式指定 llm 或 offline。 */
+    private String mode = "auto";
+    private String mcpUrl = "http://127.0.0.1:8081/mcp";
+    /** 技能库目录（每个子目录一个 SKILL.md），业务可离线更新后热发布。 */
+    private String skillDir = "./skills";
+    private String dataDir = "./data";
+    private String recordDb = "./data/runtime/agent-runs.db";
+    private int sessionTtlSeconds = 1800;
+    private int maxIters = 8;
+    private int historyTurns = 3;
+    private long llmTimeoutSeconds = 120;
+    private Model model = new Model();
+
+    /**
+     * 按类路径上的 application.yml 组装参数。评测程序和测试不启动 Spring 容器，
+     * 通过这里与服务本身共用同一份配置文件，避免模型地址、路径在多处各写一遍。
+     */
+    public static AgentProperties fromApplicationYml() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ClassPathResource("application.yml"));
+        Properties p = yaml.getObject();
+        AgentProperties c = new AgentProperties();
+        if (p != null) {
+            c.setMcpUrl(p.getProperty("wealth.agent.mcp-url", c.getMcpUrl()));
+            c.setSkillDir(p.getProperty("wealth.agent.skill-dir", c.getSkillDir()));
+            c.setDataDir(p.getProperty("wealth.agent.data-dir", c.getDataDir()));
+            c.setRecordDb(p.getProperty("wealth.agent.record-db", c.getRecordDb()));
+            c.getModel().setBaseUrl(p.getProperty("wealth.agent.model.base-url", ""));
+            c.getModel().setApiKey(p.getProperty("wealth.agent.model.api-key", ""));
+            c.getModel().setName(p.getProperty("wealth.agent.model.name", ""));
+        }
+        return c;
+    }
+
+    /**
+     * 解析配置中的路径。相对路径先按启动时的工作目录解析；IDEA、Maven 的工作目录可能是模块目录，
+     * 此时若路径的第一级目录只存在于上一级（工程根目录），改按工程根目录解析。
+     */
+    public static Path resolve(String configured) {
+        // 先规范化，去掉 "./" 前缀，否则路径的第一段会解析成 "."
+        Path given = Path.of(configured).normalize();
+        if (given.isAbsolute()) {
+            return given.normalize();
+        }
+        Path p = given.toAbsolutePath().normalize();
+        Path first = given.getName(0).toAbsolutePath();
+        if (Files.exists(p) || Files.exists(first)) {
+            return p;
+        }
+        Path projectRoot = Path.of("").toAbsolutePath().getParent();
+        if (projectRoot != null && Files.exists(projectRoot.resolve(given.getName(0)))) {
+            return projectRoot.resolve(given).normalize();
+        }
+        return p;
+    }
+
+    public static class Model {
+        private String baseUrl = "";
+        private String apiKey = "";
+        private String name = "";
+        private Double temperature = 0.1;
+        private Integer maxTokens = 2048;
+        private long timeoutSeconds = 60;
+        private int maxAttempts = 2;
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public Double getTemperature() {
+            return temperature;
+        }
+
+        public void setTemperature(Double temperature) {
+            this.temperature = temperature;
+        }
+
+        public Integer getMaxTokens() {
+            return maxTokens;
+        }
+
+        public void setMaxTokens(Integer maxTokens) {
+            this.maxTokens = maxTokens;
+        }
+
+        public long getTimeoutSeconds() {
+            return timeoutSeconds;
+        }
+
+        public void setTimeoutSeconds(long timeoutSeconds) {
+            this.timeoutSeconds = timeoutSeconds;
+        }
+
+        public int getMaxAttempts() {
+            return maxAttempts;
+        }
+
+        public void setMaxAttempts(int maxAttempts) {
+            this.maxAttempts = maxAttempts;
+        }
+    }
+
+    public boolean llmEnabled() {
+        return "llm".equals(mode) || ("auto".equals(mode) && !model.apiKey.isBlank() && !model.name.isBlank());
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public String getMcpUrl() {
+        return mcpUrl;
+    }
+
+    public void setMcpUrl(String mcpUrl) {
+        this.mcpUrl = mcpUrl;
+    }
+
+    public String getSkillDir() {
+        return skillDir;
+    }
+
+    public void setSkillDir(String skillDir) {
+        this.skillDir = skillDir;
+    }
+
+    public String getDataDir() {
+        return dataDir;
+    }
+
+    public void setDataDir(String dataDir) {
+        this.dataDir = dataDir;
+    }
+
+    public String getRecordDb() {
+        return recordDb;
+    }
+
+    public void setRecordDb(String recordDb) {
+        this.recordDb = recordDb;
+    }
+
+    public int getSessionTtlSeconds() {
+        return sessionTtlSeconds;
+    }
+
+    public void setSessionTtlSeconds(int sessionTtlSeconds) {
+        this.sessionTtlSeconds = sessionTtlSeconds;
+    }
+
+    public int getMaxIters() {
+        return maxIters;
+    }
+
+    public void setMaxIters(int maxIters) {
+        this.maxIters = maxIters;
+    }
+
+    public int getHistoryTurns() {
+        return historyTurns;
+    }
+
+    public void setHistoryTurns(int historyTurns) {
+        this.historyTurns = historyTurns;
+    }
+
+    public long getLlmTimeoutSeconds() {
+        return llmTimeoutSeconds;
+    }
+
+    public void setLlmTimeoutSeconds(long llmTimeoutSeconds) {
+        this.llmTimeoutSeconds = llmTimeoutSeconds;
+    }
+
+    public Model getModel() {
+        return model;
+    }
+
+    public void setModel(Model model) {
+        this.model = model;
+    }
+}

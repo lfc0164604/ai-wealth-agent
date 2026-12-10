@@ -1,0 +1,13 @@
+# 构建产物
+target/
+*.log
+
+# 运行期生成的本地库（执行记录、调用审计、评测记录），不提交
+*.db
+*.db-wal
+*.db-shm
+
+# IDE
+.idea/
+*.iml
+.vscode/

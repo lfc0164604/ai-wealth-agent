@@ -1,0 +1,1999 @@
+[ {
+  "userId" : "test-r1-01",
+  "productCode" : "015823",
+  "productName" : "银华中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 302393.59,
+  "costAmountYuan" : 328626.67,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "9K92345A",
+  "productName" : "兴银理财日盈45号日开固收类理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 409367.51,
+  "costAmountYuan" : 442756.42,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "EW1760N",
+  "productName" : "光大理财阳光碧乐活83号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 404983.98,
+  "costAmountYuan" : 413246.48,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "24012094",
+  "productName" : "华夏理财现金管理类理财产品94号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 350967.15,
+  "costAmountYuan" : 350038.88,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "000604",
+  "productName" : "银华多利宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 332012.53,
+  "costAmountYuan" : 345071.99,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "004501",
+  "productName" : "嘉实现金添利货币市场基金",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 235165.97,
+  "costAmountYuan" : 247775.06,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "014429",
+  "productName" : "华富中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 246496.52,
+  "costAmountYuan" : 229778.02,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "015825",
+  "productName" : "国泰中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 232700.54,
+  "costAmountYuan" : 209398.6,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "AKSSFSH30",
+  "productName" : "农银理财“农银私行·农银时时付”30号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 227302.2,
+  "costAmountYuan" : 214302.16,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "NYADLDTCZQDB21",
+  "productName" : "农银理财农银安心·灵动21天同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 244863.26,
+  "costAmountYuan" : 221173.66,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "050003",
+  "productName" : "博时现金收益证券投资基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 330418.22,
+  "costAmountYuan" : 321027.28,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-01",
+  "productCode" : "AKSSF68",
+  "productName" : "农银理财“农银时时付”68号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 283328.54,
+  "costAmountYuan" : 271347.32,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "AKSSFSH30",
+  "productName" : "农银理财“农银私行·农银时时付”30号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 205028.39,
+  "costAmountYuan" : 191446.23,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "24012094",
+  "productName" : "华夏理财现金管理类理财产品94号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 144304.78,
+  "costAmountYuan" : 151369.61,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "9K92332A",
+  "productName" : "兴银理财日盈32号(1天最短持有期)日开固收类理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 195542.01,
+  "costAmountYuan" : 176650.81,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "000730",
+  "productName" : "博时现金宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 104035.91,
+  "costAmountYuan" : 94786.92,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "9K92345A",
+  "productName" : "兴银理财日盈45号日开固收类理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 170283.56,
+  "costAmountYuan" : 156622.21,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "AKSSF62",
+  "productName" : "农银理财“农银时时付”62号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 163324.27,
+  "costAmountYuan" : 169288.42,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "070008",
+  "productName" : "嘉实货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 186817.54,
+  "costAmountYuan" : 197422.54,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "015862",
+  "productName" : "景顺长城中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 142506.53,
+  "costAmountYuan" : 128523.4,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "NYADLDTCZQDB60",
+  "productName" : "农银理财农银安心·灵动60天同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 190997.79,
+  "costAmountYuan" : 181953.92,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "015822",
+  "productName" : "易方达中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 264477.05,
+  "costAmountYuan" : 237340.05,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "001909",
+  "productName" : "创金合信货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 216665.98,
+  "costAmountYuan" : 201868.09,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "EW1760N",
+  "productName" : "光大理财阳光碧乐活83号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 196488.99,
+  "costAmountYuan" : 200871.56,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "NYADTTLTCZQDB",
+  "productName" : "农银理财农银安心·天天利同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 110757.08,
+  "costAmountYuan" : 105397.42,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-02",
+  "productCode" : "014426",
+  "productName" : "惠升中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 108770.11,
+  "costAmountYuan" : 108401.9,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "014427",
+  "productName" : "富国中证同业存单AAA指数7天持有期证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 140480.28,
+  "costAmountYuan" : 147762.96,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "NYADLDTCZQDB7",
+  "productName" : "农银理财农银安心·灵动7天同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 185597.69,
+  "costAmountYuan" : 208557.38,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "482002",
+  "productName" : "工银瑞信货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 153301.25,
+  "costAmountYuan" : 151865.84,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "021849",
+  "productName" : "财通资管中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 102307.41,
+  "costAmountYuan" : 103651.1,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "24012094",
+  "productName" : "华夏理财现金管理类理财产品94号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 105698.22,
+  "costAmountYuan" : 98996.28,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "015822",
+  "productName" : "易方达中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 155058.06,
+  "costAmountYuan" : 148081.24,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "000730",
+  "productName" : "博时现金宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 170737.4,
+  "costAmountYuan" : 174390.42,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "AKSSF59A",
+  "productName" : "农银理财“农银时时付”59号开放式人民币理财产品（乡村振兴惠农）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 172017.69,
+  "costAmountYuan" : 159565.44,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "015823",
+  "productName" : "银华中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 217713.16,
+  "costAmountYuan" : 237511.52,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "EW1760N",
+  "productName" : "光大理财阳光碧乐活83号",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 96859.94,
+  "costAmountYuan" : 93265.7,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "290001",
+  "productName" : "泰信天天收益货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 108994.45,
+  "costAmountYuan" : 123269.28,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "9K92332A",
+  "productName" : "兴银理财日盈32号(1天最短持有期)日开固收类理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 170782.97,
+  "costAmountYuan" : 153268.36,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "AKSSFSH19",
+  "productName" : "农银理财“农银私行·农银时时付”19号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 167414.17,
+  "costAmountYuan" : 183891.35,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "9K92345A",
+  "productName" : "兴银理财日盈45号日开固收类理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 147554.43,
+  "costAmountYuan" : 151401.95,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "004501",
+  "productName" : "嘉实现金添利货币市场基金",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 131354.14,
+  "costAmountYuan" : 145818.82,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r1-03",
+  "productCode" : "AKSSFSH29",
+  "productName" : "农银理财“农银私行·农银时时付”29号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 174128.73,
+  "costAmountYuan" : 164002.62,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "FLJZQFZC012",
+  "productName" : "法巴农银理财珐琅金固收增强封闭式C012期（私行尊享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 511141.63,
+  "costAmountYuan" : 506007.52,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "NYJXLL26300",
+  "productName" : "农银理财农银匠心·灵珑2026年第300期理财产品（优享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 668294.25,
+  "costAmountYuan" : 723484.52,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "290001",
+  "productName" : "泰信天天收益货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 568857.43,
+  "costAmountYuan" : 578795.5,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "014430",
+  "productName" : "南方中证同业存单AAA指数7天持有期证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 571667.28,
+  "costAmountYuan" : 636004.75,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "000759",
+  "productName" : "平安财富宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 559409.23,
+  "costAmountYuan" : 580532.61,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "NYJQTTLDBYX",
+  "productName" : "农银理财农银进取·天天利理财产品（低波优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 480336.18,
+  "costAmountYuan" : 475352.3,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "015862",
+  "productName" : "景顺长城中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 474807.57,
+  "costAmountYuan" : 430260.08,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "441000",
+  "productName" : "新华荣华世家终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 303235.56,
+  "costAmountYuan" : 287619.42,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "2084",
+  "productName" : "农银人寿财富臻享终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 288206.28,
+  "costAmountYuan" : 326949.09,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "BWLH",
+  "productName" : "阳光人寿臻盈倍致B款终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 558755.36,
+  "costAmountYuan" : 530219.71,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "80456",
+  "productName" : "人保寿险花样年华终身寿险（A款）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 329940.35,
+  "costAmountYuan" : 319879.26,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-01",
+  "productCode" : "NYJQTTLTCZQS",
+  "productName" : "农银理财“农银进取·天天利”同业存单及存款增强人民币理财产品（私行客户）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 685348.88,
+  "costAmountYuan" : 638649.64,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "NYJXLLGSZQ77",
+  "productName" : "农银理财农银匠心·灵珑固收增强第77期理财产品（红利优选）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 272083.77,
+  "costAmountYuan" : 287444.14,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "482002",
+  "productName" : "工银瑞信货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 298315.22,
+  "costAmountYuan" : 291407.64,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "NYJQTTLDBYX",
+  "productName" : "农银理财农银进取·天天利理财产品（低波优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 217369.19,
+  "costAmountYuan" : 197920.8,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "4274",
+  "productName" : "太平至尊守护年金保险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 173417.19,
+  "costAmountYuan" : 174833.64,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "80497",
+  "productName" : "人保寿险锦绣人生终身寿险（分红型）（尊享版）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 184288.03,
+  "costAmountYuan" : 198906.33,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "FLLGSFC005",
+  "productName" : "法巴农银理财珐琅蓝固定收益类封闭式C005期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 252623.44,
+  "costAmountYuan" : 238532.92,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "SGD",
+  "productName" : "国寿鑫瑞金生终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 352721.02,
+  "costAmountYuan" : 365767.79,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 293933.17,
+  "costAmountYuan" : 317043.72,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "015861",
+  "productName" : "嘉实中证同业存单AAA指数7天持有期证券投资基金C类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 285756.92,
+  "costAmountYuan" : 298807.75,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "530002",
+  "productName" : "建信货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 250861.46,
+  "costAmountYuan" : 258337.49,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "014430",
+  "productName" : "南方中证同业存单AAA指数7天持有期证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 270164.04,
+  "costAmountYuan" : 258281.11,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "NYJXLL26300",
+  "productName" : "农银理财农银匠心·灵珑2026年第300期理财产品（优享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 284338.02,
+  "costAmountYuan" : 281239.0,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "1133",
+  "productName" : "农银人寿金穗福享C款终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 225960.6,
+  "costAmountYuan" : 211915.73,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-02",
+  "productCode" : "NYADTTLHBYX",
+  "productName" : "农银理财农银安心·天天利理财产品（货币优选）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 238167.94,
+  "costAmountYuan" : 241634.61,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "J15508",
+  "productName" : "苏银理财恒源封闭纯债218期（安心目标盈）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 369575.78,
+  "costAmountYuan" : 359571.17,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "BWLH",
+  "productName" : "阳光人寿臻盈倍致B款终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 339977.51,
+  "costAmountYuan" : 357504.13,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "4264",
+  "productName" : "太平稳多多两全保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 252167.21,
+  "costAmountYuan" : 284705.71,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "070008",
+  "productName" : "嘉实货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 481233.5,
+  "costAmountYuan" : 436041.05,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "217004",
+  "productName" : "招商现金增值开放式证券投资基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 298042.89,
+  "costAmountYuan" : 325035.78,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "014429",
+  "productName" : "华富中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 268493.73,
+  "costAmountYuan" : 268450.25,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "SDX",
+  "productName" : "国寿臻享一生终身寿险（尊享版）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 351766.88,
+  "costAmountYuan" : 394527.22,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "NYADTTLTCZQ1",
+  "productName" : "农银理财农银安心·天天利同业存单及存款增强理财产品（乡村振兴惠农）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 359684.08,
+  "costAmountYuan" : 334886.92,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "000509",
+  "productName" : "广发钱袋子货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 380212.62,
+  "costAmountYuan" : 431229.54,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "NYJQTTLTCZQS",
+  "productName" : "农银理财“农银进取·天天利”同业存单及存款增强人民币理财产品（私行客户）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 321717.42,
+  "costAmountYuan" : 302330.73,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "015822",
+  "productName" : "易方达中证同业存单AAA指数7天持有期证券投资基金",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 433236.07,
+  "costAmountYuan" : 445806.67,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "HHXFL261263",
+  "productName" : "恒丰理财恒惠新丰利第1263期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 530646.31,
+  "costAmountYuan" : 569811.69,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "L12322",
+  "productName" : "大家佑享养老年金保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 352470.88,
+  "costAmountYuan" : 318508.32,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "L12290",
+  "productName" : "大家久盛终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 239053.49,
+  "costAmountYuan" : 250485.15,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "FLJZQFC024",
+  "productName" : "法巴农银理财珐琅金固收增强封闭式C024期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 564211.5,
+  "costAmountYuan" : 550592.26,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r2-03",
+  "productCode" : "NYADTTLHBYX",
+  "productName" : "农银理财农银安心·天天利理财产品（货币优选）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 457510.14,
+  "costAmountYuan" : 510251.15,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "NYADTTLHBYX",
+  "productName" : "农银理财农银安心·天天利理财产品（货币优选）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 573314.91,
+  "costAmountYuan" : 591255.93,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "000730",
+  "productName" : "博时现金宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 337402.71,
+  "costAmountYuan" : 304203.51,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "163406",
+  "productName" : "兴全合润混合型证券投资基金(LOF)A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 461788.76,
+  "costAmountYuan" : 418213.47,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "HHXFL261263",
+  "productName" : "恒丰理财恒惠新丰利第1263期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 498683.8,
+  "costAmountYuan" : 457016.1,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "008987",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 520944.43,
+  "costAmountYuan" : 558137.63,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "FLJZQFC021",
+  "productName" : "法巴农银理财珐琅金固收增强封闭式C021期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 593313.35,
+  "costAmountYuan" : 616323.4,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "016788",
+  "productName" : "万家国证2000交易型开放式指数证券投资基金发起式联接基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 352919.58,
+  "costAmountYuan" : 326307.36,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "008974",
+  "productName" : "长城稳健增利债券型证券投资基金C类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 573994.47,
+  "costAmountYuan" : 589066.58,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "B010",
+  "productName" : "农银人寿金穗财富悦鑫保险产品计划",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 488015.95,
+  "costAmountYuan" : 480135.25,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "NYJQTTLTCZQS",
+  "productName" : "农银理财“农银进取·天天利”同业存单及存款增强人民币理财产品（私行客户）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 416732.75,
+  "costAmountYuan" : 372403.33,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "518600",
+  "productName" : "广发上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 788630.06,
+  "costAmountYuan" : 869535.7,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-01",
+  "productCode" : "3649",
+  "productName" : "太平六六传家宝终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 394259.22,
+  "costAmountYuan" : 380059.01,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "NYJXLLGSZQ110",
+  "productName" : "农银理财农银匠心·灵珑固收增强第110期理财产品（红利成长双享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 519622.06,
+  "costAmountYuan" : 521398.47,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "270010",
+  "productName" : "广发沪深300交易型开放式指数证券投资基金联接基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 556805.95,
+  "costAmountYuan" : 543653.09,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "018653",
+  "productName" : "万家国证2000指数增强型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 457315.5,
+  "costAmountYuan" : 462429.52,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "NYADLL2605",
+  "productName" : "农银理财农银安心·灵珑2026年第5期理财产品（鑫享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 398513.07,
+  "costAmountYuan" : 441726.17,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "NYADTTLTCZQ1",
+  "productName" : "农银理财农银安心·天天利同业存单及存款增强理财产品（乡村振兴惠农）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 341405.75,
+  "costAmountYuan" : 363090.21,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "73205",
+  "productName" : "人保寿险臻祥一生终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 285128.78,
+  "costAmountYuan" : 312422.5,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "159830",
+  "productName" : "天弘上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 489499.5,
+  "costAmountYuan" : 529884.33,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "518600",
+  "productName" : "广发上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 378028.46,
+  "costAmountYuan" : 340814.34,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "BWLH",
+  "productName" : "阳光人寿臻盈倍致B款终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 289125.58,
+  "costAmountYuan" : 264817.79,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "000216",
+  "productName" : "华安易富黄金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 302702.91,
+  "costAmountYuan" : 280021.61,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "003003",
+  "productName" : "华夏现金增利证券投资基金A/E类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 691993.0,
+  "costAmountYuan" : 659146.34,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "016789",
+  "productName" : "万家国证2000交易型开放式指数证券投资基金发起式联接基金C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 539302.18,
+  "costAmountYuan" : 500232.73,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "005602",
+  "productName" : "汇安中短债债券型证券投资基金C类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 369123.01,
+  "costAmountYuan" : 371662.63,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-02",
+  "productCode" : "NYJQTTLTCZQDBYX",
+  "productName" : "农银理财农银进取·天天利同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 381434.24,
+  "costAmountYuan" : 398147.74,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "070008",
+  "productName" : "嘉实货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 644565.12,
+  "costAmountYuan" : 587234.48,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "007415",
+  "productName" : "南方致远混合型证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 484983.11,
+  "costAmountYuan" : 530075.45,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "000307",
+  "productName" : "易方达黄金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 612056.42,
+  "costAmountYuan" : 659099.21,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "022894",
+  "productName" : "景顺长城中证A500交易型开放式指数证券投资基金联接基金Y类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 500802.26,
+  "costAmountYuan" : 514146.02,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "NYJQTTLGSZQ",
+  "productName" : "农银理财“农银进取·天天利”固收增强人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 467431.28,
+  "costAmountYuan" : 472499.72,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "BWLH",
+  "productName" : "阳光人寿臻盈倍致B款终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 614164.37,
+  "costAmountYuan" : 624138.88,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "020753",
+  "productName" : "华夏中证智选300成长创新策略交易型开放式指数证券投资基金发起式联接基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 496906.66,
+  "costAmountYuan" : 535532.68,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "161118",
+  "productName" : "易方达中小企业100指数证券投资基金(LOF)A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 586673.7,
+  "costAmountYuan" : 639013.42,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "NYADLL2605",
+  "productName" : "农银理财农银安心·灵珑2026年第5期理财产品（鑫享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 625603.43,
+  "costAmountYuan" : 604824.84,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "L12322",
+  "productName" : "大家佑享养老年金保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 499349.12,
+  "costAmountYuan" : 487331.56,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "B010",
+  "productName" : "农银人寿金穗财富悦鑫保险产品计划",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 344758.37,
+  "costAmountYuan" : 316035.67,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "FLLGSFC005",
+  "productName" : "法巴农银理财珐琅蓝固定收益类封闭式C005期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 648182.5,
+  "costAmountYuan" : 653902.34,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "000216",
+  "productName" : "华安易富黄金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 672984.31,
+  "costAmountYuan" : 652764.06,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "530002",
+  "productName" : "建信货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 520641.75,
+  "costAmountYuan" : 497515.77,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "159830",
+  "productName" : "天弘上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 616568.87,
+  "costAmountYuan" : 590338.19,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r3-03",
+  "productCode" : "NYJQTTLDBYX",
+  "productName" : "农银理财农银进取·天天利理财产品（低波优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 664328.73,
+  "costAmountYuan" : 593468.91,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "000397",
+  "productName" : "汇添富全额宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 1222143.22,
+  "costAmountYuan" : 1183851.64,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "HHXFL261263",
+  "productName" : "恒丰理财恒惠新丰利第1263期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 1342371.52,
+  "costAmountYuan" : 1305354.1,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "008887",
+  "productName" : "华夏国证半导体芯片交易型开放式指数证券投资基金发起式联接基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 1083701.15,
+  "costAmountYuan" : 1228081.24,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "73205",
+  "productName" : "人保寿险臻祥一生终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 672083.77,
+  "costAmountYuan" : 737337.62,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "012414",
+  "productName" : "招商中证白酒指数证券投资基金(LOF)C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 962048.45,
+  "costAmountYuan" : 1019536.43,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "4264",
+  "productName" : "太平稳多多两全保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 567870.97,
+  "costAmountYuan" : 530199.14,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "000216",
+  "productName" : "华安易富黄金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 995963.6,
+  "costAmountYuan" : 1045400.93,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "NYADTTL1",
+  "productName" : "农银理财“农银安心·天天利”人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 707678.1,
+  "costAmountYuan" : 672525.4,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "NYJXTTLPXYX",
+  "productName" : "农银理财农银匠心·天天利ESG主题理财产品（票息优选）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 1156703.07,
+  "costAmountYuan" : 1162578.52,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "159934",
+  "productName" : "易方达黄金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 812509.9,
+  "costAmountYuan" : 749900.37,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "000346",
+  "productName" : "建信安心回报6个月定期开放债券型证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 1069983.24,
+  "costAmountYuan" : 1158271.83,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-01",
+  "productCode" : "NYJXLL26300",
+  "productName" : "农银理财农银匠心·灵珑2026年第300期理财产品（优享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 1406943.03,
+  "costAmountYuan" : 1502999.07,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "008987",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 779157.21,
+  "costAmountYuan" : 790468.83,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "4264",
+  "productName" : "太平稳多多两全保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 396275.39,
+  "costAmountYuan" : 436801.2,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "NYADESG3602",
+  "productName" : "农银理财“农银安心·每年开放”（ESG主题）第2期人民币理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 792494.04,
+  "costAmountYuan" : 821518.94,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "NYJQTTLDBYX",
+  "productName" : "农银理财农银进取·天天利理财产品（低波优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 682518.53,
+  "costAmountYuan" : 705576.45,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "NYJQTTLGSZQ",
+  "productName" : "农银理财“农银进取·天天利”固收增强人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 701330.51,
+  "costAmountYuan" : 675465.21,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "000730",
+  "productName" : "博时现金宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 689161.66,
+  "costAmountYuan" : 750395.16,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "005827",
+  "productName" : "易方达蓝筹精选混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 851876.66,
+  "costAmountYuan" : 938221.84,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "003095",
+  "productName" : "中欧医疗健康混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 521579.11,
+  "costAmountYuan" : 500233.47,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "002963",
+  "productName" : "易方达黄金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 447811.6,
+  "costAmountYuan" : 453040.49,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "020002",
+  "productName" : "国泰金龙债券证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 773295.39,
+  "costAmountYuan" : 718599.57,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "NYJXLLGSZQ110",
+  "productName" : "农银理财农银匠心·灵珑固收增强第110期理财产品（红利成长双享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 717048.96,
+  "costAmountYuan" : 758757.1,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "002244",
+  "productName" : "景顺长城低碳科技主题灵活配置混合型证券投资基金",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 364207.42,
+  "costAmountYuan" : 385294.46,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "SDX",
+  "productName" : "国寿臻享一生终身寿险（尊享版）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 788855.57,
+  "costAmountYuan" : 706978.44,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-02",
+  "productCode" : "008986",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 494387.93,
+  "costAmountYuan" : 452704.89,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "003295",
+  "productName" : "南方安裕混合型证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 276968.64,
+  "costAmountYuan" : 304564.68,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "000307",
+  "productName" : "易方达黄金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 264690.14,
+  "costAmountYuan" : 281948.46,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "159830",
+  "productName" : "天弘上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 226193.1,
+  "costAmountYuan" : 256272.33,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "2084",
+  "productName" : "农银人寿财富臻享终身寿险（分红型）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 411684.86,
+  "costAmountYuan" : 375021.27,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "NYJXTTLDBYX",
+  "productName" : "农银理财农银匠心·天天利理财产品（低波优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 375552.32,
+  "costAmountYuan" : 368370.85,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "005827",
+  "productName" : "易方达蓝筹精选混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 281459.41,
+  "costAmountYuan" : 256146.02,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "00G14000",
+  "productName" : "新华保险福盛世家添翼版终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 321390.48,
+  "costAmountYuan" : 334108.05,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "NYJXLLGSZQ110",
+  "productName" : "农银理财农银匠心·灵珑固收增强第110期理财产品（红利成长双享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 225354.63,
+  "costAmountYuan" : 208139.41,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "720001",
+  "productName" : "财通价值动量混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 550348.6,
+  "costAmountYuan" : 594919.69,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "73205",
+  "productName" : "人保寿险臻祥一生终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 364289.89,
+  "costAmountYuan" : 383447.98,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "012414",
+  "productName" : "招商中证白酒指数证券投资基金(LOF)C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 390806.5,
+  "costAmountYuan" : 398614.97,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "008986",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 544154.21,
+  "costAmountYuan" : 489986.29,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "FLJZQFC024",
+  "productName" : "法巴农银理财珐琅金固收增强封闭式C024期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 381081.4,
+  "costAmountYuan" : 343465.11,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "NYJQTTLTCZQDBYX",
+  "productName" : "农银理财农银进取·天天利同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 292546.3,
+  "costAmountYuan" : 322505.39,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "000198",
+  "productName" : "天弘余额宝货币市场基金",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 559048.4,
+  "costAmountYuan" : 528376.3,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r4-03",
+  "productCode" : "340005",
+  "productName" : "兴全货币市场证券投资基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 534431.13,
+  "costAmountYuan" : 526193.79,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "159830",
+  "productName" : "天弘上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 300046.23,
+  "costAmountYuan" : 310188.7,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 250635.07,
+  "costAmountYuan" : 257589.27,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "NYADLL2605",
+  "productName" : "农银理财农银安心·灵珑2026年第5期理财产品（鑫享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 118081.22,
+  "costAmountYuan" : 127070.75,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "003095",
+  "productName" : "中欧医疗健康混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 121877.95,
+  "costAmountYuan" : 119078.74,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "000217",
+  "productName" : "华安易富黄金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 146686.79,
+  "costAmountYuan" : 140616.9,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "000604",
+  "productName" : "银华多利宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 308868.08,
+  "costAmountYuan" : 346473.19,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "80456",
+  "productName" : "人保寿险花样年华终身寿险（A款）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 123852.61,
+  "costAmountYuan" : 133432.63,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "NYJXGSZQ7201",
+  "productName" : "农银理财“农银匠心·两年开放”固收增强第1期人民币理财产品",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 225943.51,
+  "costAmountYuan" : 252871.55,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "4264",
+  "productName" : "太平稳多多两全保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 190092.09,
+  "costAmountYuan" : 213669.7,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "NYJQTTLTCZQS",
+  "productName" : "农银理财“农银进取·天天利”同业存单及存款增强人民币理财产品（私行客户）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 240019.15,
+  "costAmountYuan" : 257124.17,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "161725",
+  "productName" : "招商中证白酒指数证券投资基金(LOF)A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 234945.44,
+  "costAmountYuan" : 228902.04,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-01",
+  "productCode" : "008974",
+  "productName" : "长城稳健增利债券型证券投资基金C类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 138951.84,
+  "costAmountYuan" : 155544.04,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "159830",
+  "productName" : "天弘上海金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 133024.43,
+  "costAmountYuan" : 136378.13,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "000346",
+  "productName" : "建信安心回报6个月定期开放债券型证券投资基金A类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 217196.1,
+  "costAmountYuan" : 232039.06,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "FLJZQFZC012",
+  "productName" : "法巴农银理财珐琅金固收增强封闭式C012期（私行尊享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 236788.97,
+  "costAmountYuan" : 254003.11,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "SDX",
+  "productName" : "国寿臻享一生终身寿险（尊享版）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 165742.99,
+  "costAmountYuan" : 170601.11,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "012414",
+  "productName" : "招商中证白酒指数证券投资基金(LOF)C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 199524.67,
+  "costAmountYuan" : 223008.95,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "720001",
+  "productName" : "财通价值动量混合型证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 227558.18,
+  "costAmountYuan" : 222332.65,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "021328",
+  "productName" : "富国中证细分机械设备产业主题交易型开放式指数证券投资基金发起式联接基金C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 164305.53,
+  "costAmountYuan" : 158912.9,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "159934",
+  "productName" : "易方达黄金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 223436.84,
+  "costAmountYuan" : 230379.0,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "008986",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金A类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 215066.66,
+  "costAmountYuan" : 193517.5,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "NYJXTTLPXYX",
+  "productName" : "农银理财农银匠心·天天利ESG主题理财产品（票息优选）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 118950.35,
+  "costAmountYuan" : 134604.26,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "NYJQTTLTCZQS",
+  "productName" : "农银理财“农银进取·天天利”同业存单及存款增强人民币理财产品（私行客户）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 169653.23,
+  "costAmountYuan" : 158719.19,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "000759",
+  "productName" : "平安财富宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 97432.9,
+  "costAmountYuan" : 96866.1,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "B010",
+  "productName" : "农银人寿金穗财富悦鑫保险产品计划",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 113540.4,
+  "costAmountYuan" : 128842.63,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-02",
+  "productCode" : "FLLGSFC005",
+  "productName" : "法巴农银理财珐琅蓝固定收益类封闭式C005期",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 117778.75,
+  "costAmountYuan" : 122847.39,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "008987",
+  "productName" : "广发上海金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 769379.59,
+  "costAmountYuan" : 799303.85,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "80233",
+  "productName" : "人保寿险臻悦一生终身寿险（A款）",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 797049.15,
+  "costAmountYuan" : 735942.43,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "002244",
+  "productName" : "景顺长城低碳科技主题灵活配置混合型证券投资基金",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 670835.38,
+  "costAmountYuan" : 686811.38,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "J15508",
+  "productName" : "苏银理财恒源封闭纯债218期（安心目标盈）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 797442.61,
+  "costAmountYuan" : 841189.34,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "2081",
+  "productName" : "平安御享年年终身寿险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 927311.74,
+  "costAmountYuan" : 841220.88,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "021327",
+  "productName" : "富国中证细分机械设备产业主题交易型开放式指数证券投资基金发起式联接基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 810452.77,
+  "costAmountYuan" : 906869.42,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "L12322",
+  "productName" : "大家佑享养老年金保险",
+  "assetClass" : "INSURANCE",
+  "productType" : "INSURANCE",
+  "marketValueYuan" : 859538.78,
+  "costAmountYuan" : 852288.41,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "NYJXLLGSZQ110",
+  "productName" : "农银理财农银匠心·灵珑固收增强第110期理财产品（红利成长双享）",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 1034185.27,
+  "costAmountYuan" : 943777.83,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "202301",
+  "productName" : "南方现金增利基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 672353.67,
+  "costAmountYuan" : 673204.8,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "000759",
+  "productName" : "平安财富宝货币市场基金A类",
+  "assetClass" : "CASH",
+  "productType" : "FUND",
+  "marketValueYuan" : 702608.58,
+  "costAmountYuan" : 700789.25,
+  "riskLevel" : 1
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "008888",
+  "productName" : "华夏国证半导体芯片交易型开放式指数证券投资基金发起式联接基金C类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 541447.79,
+  "costAmountYuan" : 508396.09,
+  "riskLevel" : 4
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "NYJQTTLTCZQDBYX",
+  "productName" : "农银理财农银进取·天天利同业存单及存款增强理财产品（低波悦享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 614879.58,
+  "costAmountYuan" : 596272.88,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "002963",
+  "productName" : "易方达黄金交易型开放式证券投资基金联接基金C类",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 479743.1,
+  "costAmountYuan" : 519690.13,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "NYADTTLTCZQ1",
+  "productName" : "农银理财农银安心·天天利同业存单及存款增强理财产品（乡村振兴惠农）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 581535.11,
+  "costAmountYuan" : 560655.36,
+  "riskLevel" : 2
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "159934",
+  "productName" : "易方达黄金交易型开放式证券投资基金",
+  "assetClass" : "GOLD",
+  "productType" : "FUND",
+  "marketValueYuan" : 893665.19,
+  "costAmountYuan" : 814667.51,
+  "riskLevel" : 3
+}, {
+  "userId" : "test-r5-03",
+  "productCode" : "006586",
+  "productName" : "南方安裕混合型证券投资基金C类",
+  "assetClass" : "FIXED_INCOME",
+  "productType" : "FUND",
+  "marketValueYuan" : 847571.7,
+  "costAmountYuan" : 784631.71,
+  "riskLevel" : 2
+}, {
+  "userId" : "edge-missing-cost",
+  "productCode" : "AKSSFSH30",
+  "productName" : "农银理财“农银私行·农银时时付”30号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 60000.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-missing-cost",
+  "productCode" : "AKSSF67",
+  "productName" : "农银理财“农银时时付”67号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 70000.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-missing-cost",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 80000.0,
+  "riskLevel" : 2
+}, {
+  "userId" : "edge-missing-rating",
+  "productCode" : "AKSSFSH30",
+  "productName" : "农银理财“农银私行·农银时时付”30号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 84600.0,
+  "riskLevel" : null
+}, {
+  "userId" : "edge-missing-rating",
+  "productCode" : "AKSSF67",
+  "productName" : "农银理财“农银时时付”67号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 180000.0,
+  "costAmountYuan" : 194400.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-missing-rating",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 270000.0,
+  "costAmountYuan" : 270000.0,
+  "riskLevel" : 2
+}, {
+  "userId" : "edge-missing-value",
+  "productCode" : "AKSSFSH30",
+  "productName" : "农银理财“农银私行·农银时时付”30号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 84600.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-missing-value",
+  "productCode" : "AKSSF67",
+  "productName" : "农银理财“农银时时付”67号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 90000.0,
+  "costAmountYuan" : 194400.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-missing-value",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 270000.0,
+  "costAmountYuan" : 270000.0,
+  "riskLevel" : 2
+}, {
+  "userId" : "edge-risk-mismatch",
+  "productCode" : "501018",
+  "productName" : "南方原油证券投资基金A类",
+  "assetClass" : "EQUITY",
+  "productType" : "FUND",
+  "marketValueYuan" : 700000.0,
+  "costAmountYuan" : 805000.0,
+  "riskLevel" : 5
+}, {
+  "userId" : "edge-risk-mismatch",
+  "productCode" : "AKSSF67",
+  "productName" : "农银理财“农银时时付”67号开放式人民币理财产品",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 180000.0,
+  "costAmountYuan" : 194400.0,
+  "riskLevel" : 1
+}, {
+  "userId" : "edge-risk-mismatch",
+  "productCode" : "NYJQTTLYX",
+  "productName" : "农银理财农银进取·天天利理财产品（优享）",
+  "assetClass" : "CASH",
+  "productType" : "WEALTH",
+  "marketValueYuan" : 270000.0,
+  "costAmountYuan" : 270000.0,
+  "riskLevel" : 2
+} ]

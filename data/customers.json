@@ -1,0 +1,153 @@
+[ {
+  "customerId" : "edge-missing-cost",
+  "name" : "客户edge-missing-cost",
+  "riskLevel" : null,
+  "riskProfile" : null,
+  "age" : 46,
+  "riskLevelSource" : "missing",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "edge-missing-rating",
+  "name" : "客户edge-missing-rating",
+  "riskLevel" : null,
+  "riskProfile" : null,
+  "age" : 64,
+  "riskLevelSource" : "missing",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "edge-missing-value",
+  "name" : "客户edge-missing-value",
+  "riskLevel" : null,
+  "riskProfile" : null,
+  "age" : 46,
+  "riskLevelSource" : "missing",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "edge-risk-mismatch",
+  "name" : "客户edge-risk-mismatch",
+  "riskLevel" : null,
+  "riskProfile" : null,
+  "age" : 56,
+  "riskLevelSource" : "missing",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r1-01",
+  "name" : "客户test-r1-01",
+  "riskLevel" : 1,
+  "riskProfile" : "保守型",
+  "age" : 58,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r1-02",
+  "name" : "客户test-r1-02",
+  "riskLevel" : 1,
+  "riskProfile" : "保守型",
+  "age" : 52,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r1-03",
+  "name" : "客户test-r1-03",
+  "riskLevel" : 1,
+  "riskProfile" : "保守型",
+  "age" : 55,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r2-01",
+  "name" : "客户test-r2-01",
+  "riskLevel" : 2,
+  "riskProfile" : "稳健型",
+  "age" : 32,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r2-02",
+  "name" : "客户test-r2-02",
+  "riskLevel" : 2,
+  "riskProfile" : "稳健型",
+  "age" : 35,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r2-03",
+  "name" : "客户test-r2-03",
+  "riskLevel" : 2,
+  "riskProfile" : "稳健型",
+  "age" : 38,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r3-01",
+  "name" : "客户test-r3-01",
+  "riskLevel" : 3,
+  "riskProfile" : "平衡型",
+  "age" : 46,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r3-02",
+  "name" : "客户test-r3-02",
+  "riskLevel" : 3,
+  "riskProfile" : "平衡型",
+  "age" : 48,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r3-03",
+  "name" : "客户test-r3-03",
+  "riskLevel" : 3,
+  "riskProfile" : "平衡型",
+  "age" : 50,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r4-01",
+  "name" : "客户test-r4-01",
+  "riskLevel" : 4,
+  "riskProfile" : "成长型",
+  "age" : 40,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r4-02",
+  "name" : "客户test-r4-02",
+  "riskLevel" : 4,
+  "riskProfile" : "成长型",
+  "age" : 42,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r4-03",
+  "name" : "客户test-r4-03",
+  "riskLevel" : 4,
+  "riskProfile" : "成长型",
+  "age" : 45,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r5-01",
+  "name" : "客户test-r5-01",
+  "riskLevel" : 5,
+  "riskProfile" : "进取型",
+  "age" : 36,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r5-02",
+  "name" : "客户test-r5-02",
+  "riskLevel" : 5,
+  "riskProfile" : "进取型",
+  "age" : 39,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+}, {
+  "customerId" : "test-r5-03",
+  "name" : "客户test-r5-03",
+  "riskLevel" : 5,
+  "riskProfile" : "进取型",
+  "age" : 43,
+  "riskLevelSource" : "user_id_convention(test_only)",
+  "dataSource" : "MOCK_TEST_DATASET"
+} ]

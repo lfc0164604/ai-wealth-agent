@@ -1,0 +1,16 @@
+[
+  {"code":"000300.SH","name":"沪深300","category":"equity","last":4612.35,"changePct":-1.24,"asOf":"2026-12-04","unit":"点"},
+  {"code":"000001.SH","name":"上证指数","category":"equity","last":3618.69,"changePct":-1.24,"asOf":"2026-12-04","unit":"点"},
+  {"code":"399006.SZ","name":"创业板指","category":"equity","last":2354.09,"changePct":-4.48,"asOf":"2026-12-04","unit":"点"},
+  {"code":"000688.SH","name":"科创50","category":"equity","last":1286.42,"changePct":-3.86,"asOf":"2026-12-04","unit":"点"},
+  {"code":"980017.CNI","name":"国证芯片","category":"equity","last":8241.70,"changePct":-4.92,"asOf":"2026-12-04","unit":"点"},
+  {"code":"399997.SZ","name":"中证白酒","category":"equity","last":15203.55,"changePct":2.16,"asOf":"2026-12-04","unit":"点"},
+  {"code":"000832.CSI","name":"中证红利全收益","category":"equity","last":16842.10,"changePct":0.38,"asOf":"2026-12-04","unit":"点"},
+  {"code":"H11001.CSI","name":"中证同业存单AAA指数","category":"bond","last":132.5821,"changePct":0.0007,"asOf":"2026-12-04","unit":"点"},
+  {"code":"CBA00301.CS","name":"中债综合财富(总值)指数","category":"bond","last":2431.60,"changePct":-0.03,"asOf":"2026-12-04","unit":"点"},
+  {"code":"CN10Y","name":"10年期国债到期收益率","category":"bond","last":1.82,"changePct":0.04,"asOf":"2026-12-04","unit":"%（变动为基点近似）"},
+  {"code":"AU9999","name":"上海金Au99.99","category":"gold","last":765.20,"changePct":-0.92,"asOf":"2026-12-04","unit":"元/克"},
+  {"code":"AU100G","name":"上海金基准价格","category":"gold","last":765.75,"changePct":-0.90,"asOf":"2026-12-04","unit":"元/克"},
+  {"code":"DX00Y","name":"美元指数","category":"dollar","last":99.85,"changePct":0.31,"asOf":"2026-12-04","unit":"点"},
+  {"code":"US10Y","name":"10年期美债收益率","category":"dollar","last":4.12,"changePct":0.05,"asOf":"2026-12-04","unit":"%（变动为基点近似）"}
+]

@@ -1,0 +1,39 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: wealth-agent
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+wealth:
+  agent:
+    # auto：配置了模型密钥走大模型通道，否则走规则基线通道；也可显式写 llm 或 offline
+    mode: auto
+    mcp-url: http://127.0.0.1:8081/mcp
+    # 相对路径均相对于启动时的工作目录（IDEA 中为工作目录），从工程根目录启动
+    skill-dir: ./skills
+    data-dir: ./data
+    record-db: ./data/runtime/agent-runs.db
+    session-ttl-seconds: 1800
+    max-iters: 8
+    history-turns: 3
+    llm-timeout-seconds: 120
+    model:
+      # OpenAI 兼容协议；基地址原样使用，程序在其后拼接 /chat/completions
+      base-url: https://api.kilo.ai/api/gateway/
+      # 填写后 mode=auto 即走大模型通道；密钥会随本文件提交到代码仓库
+      api-key:
+      name: kilo-auto/free
+      temperature: 0.1
+      max-tokens: 2048
+
+logging:
+  level:
+    root: info
+    io.agentscope: warn

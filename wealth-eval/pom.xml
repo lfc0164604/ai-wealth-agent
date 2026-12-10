@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.bank.wealth</groupId>
+    <artifactId>ai-wealth-agent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>wealth-eval</artifactId>
+  <name>AI Wealth Agent :: Evaluation</name>
+  <description>黄金评测集、机测评分、人工复核表与回归报告</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.bank.wealth</groupId>
+      <artifactId>wealth-agent</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- 命令行工具，不启动 Spring，打成普通可执行 jar -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+
+  <properties>
+    <app.mainClass>com.bank.wealth.eval.EvalRunner</app.mainClass>
+  </properties>
+</project>
