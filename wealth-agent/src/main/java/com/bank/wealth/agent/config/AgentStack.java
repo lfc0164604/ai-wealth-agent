@@ -2,6 +2,7 @@ package com.bank.wealth.agent.config;
 
 import com.bank.wealth.agent.expert.ExpertRegistry;
 import com.bank.wealth.agent.intent.IntentRouter;
+import com.bank.wealth.agent.intent.LlmRouterJudge;
 import com.bank.wealth.agent.intent.ProductLexicon;
 import com.bank.wealth.agent.mcp.McpToolGateway;
 import com.bank.wealth.agent.orchestrator.Orchestrator;
@@ -54,8 +55,14 @@ public final class AgentStack implements AutoCloseable {
             this.experts = ExpertRegistry.offline(gateway.connect());
         }
         this.router = new IntentRouter(RuleConfig.loadMatrix(), lexicon);
+        // 配置了模型时，规则把握不准的问题交给模型判断意图；红线始终由规则判定
+        LlmRouterJudge judge = null;
+        if ("llm".equals(mode) && props.isRouteJudge()) {
+            AgentProperties.Model m = props.getModel();
+            judge = new LlmRouterJudge(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds());
+        }
         this.orchestrator = new Orchestrator(router, compliance, new SlotFiller(), new SessionStore(props.getSessionTtlSeconds()),
-                experts, records, props.getHistoryTurns());
+                experts, records, props.getHistoryTurns(), judge);
     }
 
     public static AgentStack open(AgentProperties props) {

@@ -84,6 +84,9 @@ function statusLabel(status: string): string {
           </tr>
         </tbody>
       </table>
+      <div v-if="props.detail.route_decided_by === 'llm'" class="muted small">
+        规则得分偏低或前两名接近，本次意图由大模型判定，上表为规则原本的得分。
+      </div>
       <div v-if="props.detail.intent_matched.length > 0" class="muted small">
         命中规则：
         <span v-for="p in props.detail.intent_matched" :key="p" class="code">{{ p }}</span>

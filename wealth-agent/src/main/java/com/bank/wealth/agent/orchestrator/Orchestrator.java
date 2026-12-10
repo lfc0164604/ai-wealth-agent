@@ -3,12 +3,14 @@ package com.bank.wealth.agent.orchestrator;
 import com.bank.wealth.agent.expert.Expert;
 import com.bank.wealth.agent.expert.Expert.Output;
 import com.bank.wealth.agent.expert.Expert.Request;
+import com.bank.wealth.agent.collab.CollaborationChain;
 import com.bank.wealth.agent.expert.ExpertRegistry;
 import com.bank.wealth.agent.guard.ComplianceGuard;
 import com.bank.wealth.agent.guard.ComplianceGuard.Decision;
 import com.bank.wealth.agent.guard.ComplianceGuard.OutputDecision;
 import com.bank.wealth.agent.intent.IntentRouter;
 import com.bank.wealth.agent.intent.IntentRouter.RouteDecision;
+import com.bank.wealth.agent.intent.LlmRouterJudge;
 import com.bank.wealth.agent.mcp.McpToolGateway.ToolFailure;
 import com.bank.wealth.agent.rule.RuleConfig.CompiledCompliance;
 import com.bank.wealth.agent.session.SessionState;
@@ -22,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -65,9 +68,16 @@ public final class Orchestrator {
     private final RunRecordStore records;
     private final Map<String, String> clarifyTemplates;
     private final int historyTurns;
+    /** 规则把握不准时替规则判断意图的大模型；未配置模型时为空，全部按规则判定。 */
+    private final LlmRouterJudge judge;
 
     public Orchestrator(IntentRouter router, CompiledCompliance compliance, SlotFiller slots, SessionStore sessions,
             ExpertRegistry experts, RunRecordStore records, int historyTurns) {
+        this(router, compliance, slots, sessions, experts, records, historyTurns, null);
+    }
+
+    public Orchestrator(IntentRouter router, CompiledCompliance compliance, SlotFiller slots, SessionStore sessions,
+            ExpertRegistry experts, RunRecordStore records, int historyTurns, LlmRouterJudge judge) {
         this.router = router;
         this.guard = new ComplianceGuard(compliance);
         this.slots = slots;
@@ -76,6 +86,7 @@ public final class Orchestrator {
         this.records = records;
         this.clarifyTemplates = compliance.clarifyTemplates() == null ? Map.of() : compliance.clarifyTemplates();
         this.historyTurns = historyTurns;
+        this.judge = judge;
     }
 
     public Answer ask(String sessionId, String question) {
@@ -95,6 +106,15 @@ public final class Orchestrator {
         // 1. 意图识别；没有命中且处于多轮对话中时，视为对上一问的追问；没有上文则按超出范围处理
         RouteDecision route = router.route(q);
         boolean followUp = false;
+        // 规则把握不准时交给大模型在意图清单中判断。红线已由规则判定，不会走到这里；
+        // 处于多轮对话中的追问沿用上文，不重复判断。模型调用失败或给出清单外的意图时沿用规则结论。
+        if (judge != null && IntentRouter.uncertain(route) && session.lastIntentCode() == null
+                && !route.code().startsWith("RED_LINE_") && !CollaborationChain.INTENT.equals(route.code())) {
+            Optional<String> picked = judge.judge(q, router.judgeOptions(), route.productsMentioned()).filter(router::hasIntent);
+            if (picked.isPresent()) {
+                route = router.rejudge(route, picked.get());
+            }
+        }
         if ("UNKNOWN".equals(route.code()) && session.lastIntentCode() != null) {
             route = new RouteDecision(session.lastIntentCode(), session.lastPrimary(),
                     agentOf(session.lastPrimary()), 0.3, route.matchedPatterns(), route.topCandidates(),
@@ -136,7 +156,8 @@ public final class Orchestrator {
         String status = "ANSWER";
         String path;
         String text;
-        if ("ALLOC_RECOMMEND".equals(route.code()) && needClarify(session, customerId, q)) {
+        if (("ALLOC_RECOMMEND".equals(route.code()) || CollaborationChain.INTENT.equals(route.code()))
+                && needClarify(session, customerId, q)) {
             text = clarifyText(session, customerId, q);
             status = "CLARIFY";
             path = "clarify";
@@ -144,10 +165,13 @@ public final class Orchestrator {
         } else {
             String agent = route.agent();
             Request req = new Request(q, route, customerId, products, merged, dialogueContext(session));
+            // 综合配置需求走协作链：投研 -> 产品筛选 -> 配置建议依次接力；单点问题直接分派给对应的子智能体
+            boolean chain = CollaborationChain.INTENT.equals(route.code());
             Expert expert = experts.get(agent);
-            path = "expert:" + agent + ":" + experts.mode();
+            path = chain ? CollaborationChain.path(experts.mode()) : "expert:" + agent + ":" + experts.mode();
             try {
-                Output out = expert.answer(req, trace, delta -> emit(delta, onDelta));
+                Output out = chain ? CollaborationChain.run(req, experts, trace, delta -> emit(delta, onDelta))
+                        : expert.answer(req, trace, delta -> emit(delta, onDelta));
                 text = out.text();
                 if (out.citations() != null && !out.citations().isEmpty()) {
                     text = text + "\n\n引用来源：" + String.join("；", out.citations());
@@ -296,11 +320,13 @@ public final class Orchestrator {
         // 意图判定依据随调用链返回，便于评测与运维逐条分析误判
         traceMap.put("intent_candidates", route.topCandidates());
         traceMap.put("intent_matched", route.matchedPatterns());
+        traceMap.put("route_decided_by", route.judgedBy());
         Answer a = new Answer(trace.traceId(), session.id(), q, text, route.code(), route.primary(), route.agent(),
                 route.confidence(), path, status, guardrail, List.of(), toolNames, ungrounded, traceMap);
         Map<String, Object> run = a.toMap();
         run.put("intent_candidates", route.topCandidates());
         run.put("intent_matched", route.matchedPatterns());
+        run.put("route_decided_by", route.judgedBy());
         run.put("products_mentioned", route.productsMentioned());
         run.put("execution_status", status);
         run.put("route_target", route.agent());
@@ -323,11 +349,12 @@ public final class Orchestrator {
         }
     }
 
+    /** 追问沿用上一轮意图时对应的目标，名称与意图矩阵里的 agent 一致。 */
     private static String agentOf(String primary) {
         return switch (primary) {
-            case "PRODUCT" -> "product";
-            case "ALLOCATION" -> "allocation";
-            case "RESEARCH" -> "research";
+            case "PRODUCT" -> "product-insight";
+            case "ALLOC" -> "allocation-advisor";
+            case "RESEARCH" -> "knowledge-consult";
             default -> "general";
         };
     }

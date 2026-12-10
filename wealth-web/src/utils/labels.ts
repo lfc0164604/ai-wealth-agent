@@ -2,7 +2,7 @@
 export const AGENT_LABEL: Record<string, string> = {
   'product-insight': '产品洞察',
   'allocation-advisor': '资产配置',
-  'research-analyst': '财富投研',
+  'knowledge-consult': '财富投研',
   general: '通用接待',
   product: '产品洞察',
   allocation: '资产配置',

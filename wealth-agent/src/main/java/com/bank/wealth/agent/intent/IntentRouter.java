@@ -20,9 +20,19 @@ public final class IntentRouter {
     public static final Pattern CUSTOMER_ID = Pattern
             .compile("((?:test|edge|mock)-[a-z0-9]+(?:-[a-z0-9]+)*)");
 
+    /**
+     * judgedBy 表示意图由谁最终判定：rule 为规则打分，llm 为规则把握不准时由大模型在候选意图中选定。
+     * 红线意图始终由规则判定，judgedBy 不会是 llm。
+     */
     public record RouteDecision(String code, String primary, String agent, double confidence,
             List<String> matchedPatterns, Map<String, Integer> topCandidates, List<String> productsMentioned,
-            List<String> refusedParts) {
+            List<String> refusedParts, String judgedBy) {
+
+        public RouteDecision(String code, String primary, String agent, double confidence,
+                List<String> matchedPatterns, Map<String, Integer> topCandidates, List<String> productsMentioned,
+                List<String> refusedParts) {
+            this(code, primary, agent, confidence, matchedPatterns, topCandidates, productsMentioned, refusedParts, "rule");
+        }
 
         public RouteDecision(String code, String primary, String agent, double confidence,
                 List<String> matchedPatterns, Map<String, Integer> topCandidates, List<String> productsMentioned) {
@@ -32,8 +42,37 @@ public final class IntentRouter {
         /** 混合问题里被拒绝作答的部分（红线意图码），回答时需附上对应的拒绝说明。 */
         public RouteDecision withRefused(List<String> codes) {
             return new RouteDecision(code, primary, agent, confidence, matchedPatterns, topCandidates, productsMentioned,
-                    List.copyOf(codes));
+                    List.copyOf(codes), judgedBy);
         }
+    }
+
+    /**
+     * 规则把握不准的判定，三种情况交给大模型判断：没有命中任何意图；最高分低于 3（只有弱特征命中）；
+     * 前两名分差不超过 1 分。红线命中不在此列，始终按规则拦截。
+     */
+    public static boolean uncertain(RouteDecision d) {
+        // 红线由规则判定，命中分通常只有 1 分，但不属于“把握不准”，任何时候都不交给大模型复判
+        if (d.code().startsWith("RED_LINE_")) {
+            return false;
+        }
+        if (d.topCandidates().isEmpty()) {
+            return true;
+        }
+        List<Integer> scores = new ArrayList<>(d.topCandidates().values());
+        int best = scores.get(0);
+        int second = scores.size() > 1 ? scores.get(1) : 0;
+        return best < 3 || best - second <= 1;
+    }
+
+    /** 可供大模型选择的意图及其说明：全部普通意图，不含红线意图。 */
+    public List<Map<String, String>> judgeOptions() {
+        List<Map<String, String>> out = new ArrayList<>();
+        for (CompiledIntentRule r : rules) {
+            if (!r.code().startsWith("RED_LINE_") && !"UNKNOWN".equals(r.code())) {
+                out.add(Map.of("code", r.code(), "desc", String.valueOf(r.desc())));
+            }
+        }
+        return out;
     }
 
     private final List<CompiledIntentRule> rules;
@@ -149,7 +188,20 @@ public final class IntentRouter {
             scores.keySet().removeIf(k -> (k.equals("ALLOC_DIAGNOSE") || k.equals("ALLOC_SUITABILITY"))
                     && scores.get(k) < 3);
         }
-        return decide(scores, matched, products);
+        // 协作链命中即优先：带客户编号时配置类意图会加 3 分，协作链靠分数无法胜出；
+        // 而协作链的特征（同时提到投研要素和配置要素）本身已经足够明确，命中 1 条强特征就不再与其他意图竞争。
+        RouteDecision d = decide(scores, matched, products);
+        Integer chain = scores.get("CHAIN_ADVISORY");
+        return chain != null && chain >= 3 ? preferChain(d, chain) : d;
+    }
+
+    /** 命中协作链特征时把协作链排在首位，其余候选得分原样保留，便于回看规则原本的排序。 */
+    private RouteDecision preferChain(RouteDecision d, int chainScore) {
+        Map<String, Integer> top = new LinkedHashMap<>();
+        top.put("CHAIN_ADVISORY", chainScore);
+        d.topCandidates().forEach((k, v) -> { if (!"CHAIN_ADVISORY".equals(k)) { top.put(k, v); } });
+        return new RouteDecision("CHAIN_ADVISORY", "ALLOC", byCode("CHAIN_ADVISORY").agent(), 0.9, d.matchedPatterns(),
+                top, d.productsMentioned(), d.refusedParts(), d.judgedBy());
     }
 
     private int matchScore(CompiledIntentRule r, String text, List<String> matched) {
@@ -201,5 +253,22 @@ public final class IntentRouter {
     private CompiledIntentRule byCode(String code) {
         return rules.stream().filter(r -> r.code().equals(code)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("意图规则缺失: " + code));
+    }
+
+    /** 该意图码是否在矩阵中定义；大模型返回了清单之外的代码时视为判断无效。 */
+    public boolean hasIntent(String code) {
+        return rules.stream().anyMatch(r -> r.code().equals(code) && !r.code().startsWith("RED_LINE_"));
+    }
+
+    /**
+     * 规则把握不准时，用大模型选定的意图替换规则结论。候选得分与命中明细原样保留，
+     * 并追加一条“由大模型判定”的记录，便于回看规则原本的判断。
+     */
+    public RouteDecision rejudge(RouteDecision rule, String intentCode) {
+        CompiledIntentRule chosen = byCode(intentCode);
+        List<String> matched = new ArrayList<>(rule.matchedPatterns());
+        matched.add("llm_judge <- " + intentCode + "（规则判定：" + rule.code() + "）");
+        return new RouteDecision(chosen.code(), chosen.primary(), chosen.agent(), 0.9, matched, rule.topCandidates(),
+                rule.productsMentioned(), rule.refusedParts(), "llm");
     }
 }

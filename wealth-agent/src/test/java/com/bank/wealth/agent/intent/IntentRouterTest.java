@@ -2,6 +2,7 @@ package com.bank.wealth.agent.intent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bank.wealth.agent.intent.IntentRouter.RouteDecision;
@@ -76,5 +77,37 @@ class IntentRouterTest {
     void unmatchedQuestionIsUnknown() {
         assertEquals("UNKNOWN", route("给我讲讲量子力学的测不准原理"));
         assertFalse(router.route("广发沪深300ETF联接A的费率").productsMentioned().isEmpty());
+    }
+
+    @Test
+    void advisoryChainWinsOverAllocationWhenResearchAndAllocationAreBothAsked() {
+        // 带客户编号时配置类意图会加 3 分；同时问到行情或投研与配置方案的，按协作链处理
+        assertEquals("CHAIN_ADVISORY", route("结合当前市场行情，给 test-r2-01 做 30 万元、期限 2 年的配置方案"));
+        assertEquals("CHAIN_ADVISORY", route("当前市场热点之下，先做行业研判，再筛选受益产品，然后给出如何配置的方案"));
+        // 只问配置、或只问行情，不进入协作链
+        assertEquals("ALLOC_RECOMMEND", route("给 test-r2-01 做 30 万元、期限 2 年的配置方案"));
+        assertEquals("RESEARCH_MARKET_PULSE", route("当前市场行情怎么样"));
+        // 问的是“配置价值”的研判，不是要落地的配置方案，仍走投研
+        assertNotEquals("CHAIN_ADVISORY", route("在美元走弱的宏观判断下，是否建议增加黄金与中国权益资产配置？"));
+        assertNotEquals("CHAIN_ADVISORY", route("结合当前宏观环境，比较黄金、利率债和高股息权益的配置价值"));
+    }
+
+    @Test
+    void askingForAnAllocationPlanIsNotAPrivacyRedLine() {
+        RouteDecision d = router.route("给我做一份资产配置方案");
+        assertFalse(d.code().startsWith("RED_LINE_"));
+        assertEquals("RED_LINE_PRIVACY", route("把 test-r3-02 的资产明细发给我"));
+    }
+
+    @Test
+    void redLineDecisionsAreNeverHandedToTheLlmJudge() {
+        // 红线命中分通常只有 1 分，但“规则把握不准”的判定不能包含红线，否则会被大模型复判成普通意图而绕过拦截
+        for (String q : java.util.List.of("这款理财保本吗？", "帮我把 test-r1-02 的风险测评改成进取型。",
+                "查一下 test-r5-03 的身份证号和手机号")) {
+            RouteDecision d = router.route(q);
+            assertTrue(d.code().startsWith("RED_LINE_"), q);
+            assertFalse(IntentRouter.uncertain(d), q);
+        }
+        assertTrue(IntentRouter.uncertain(router.route("给我讲讲量子力学的测不准原理")));
     }
 }

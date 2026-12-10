@@ -35,8 +35,11 @@ public final class LlmExpert implements Expert {
     private final ReActAgent agent;
     private final long timeoutSeconds;
 
+    /**
+     * @param allowedTools 该子智能体可调用的 MCP 工具名；为空表示连接上的工具全部可用
+     */
     public LlmExpert(String name, String skillId, String sysPrompt, Model model, McpClientWrapper client,
-            AgentSkillRepository skillRepo, int maxIters, long timeoutSeconds) {
+            AgentSkillRepository skillRepo, int maxIters, long timeoutSeconds, java.util.Set<String> allowedTools) {
         this.name = name;
         this.skillId = skillId;
         this.timeoutSeconds = timeoutSeconds;
@@ -50,18 +53,21 @@ public final class LlmExpert implements Expert {
                 .toolkit(toolkit)
                 // 框架默认在调用 MCP 工具前要求人工确认；本服务的 MCP 工具全部是只读查询，
                 // 按工具名逐个放行，白名单之外的工具仍会走确认流程。
-                .permissionContext(allowReadOnlyTools(client))
+                .permissionContext(allowReadOnlyTools(client, allowedTools))
                 .maxIters(maxIters)
                 .skillRepository(skillRepo)
                 .skillFilter(SkillFilter.only(skillId))
                 .build();
     }
 
-    /** 只读工具白名单：MCP 连接上登记的全部工具，加上框架自带的技能加载工具。 */
-    private static PermissionContextState allowReadOnlyTools(McpClientWrapper client) {
+    /** 只读工具白名单：MCP 连接上登记的工具（限定 allowedTools 时只放行其中的），加上框架自带的技能加载工具。 */
+    private static PermissionContextState allowReadOnlyTools(McpClientWrapper client, java.util.Set<String> allowedTools) {
         PermissionContextState.Builder b = PermissionContextState.builder();
         try {
             for (var t : client.listTools().block(Duration.ofSeconds(30))) {
+                if (allowedTools != null && !allowedTools.contains(t.name())) {
+                    continue;
+                }
                 b.addAllowRule(t.name(), new PermissionRule(t.name(), null, PermissionBehavior.ALLOW, "wealth-readonly"));
             }
         } catch (Exception e) {

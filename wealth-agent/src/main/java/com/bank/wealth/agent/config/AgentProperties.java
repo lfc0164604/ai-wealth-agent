@@ -22,6 +22,8 @@ public class AgentProperties {
     private int maxIters = 8;
     private int historyTurns = 3;
     private long llmTimeoutSeconds = 120;
+    /** 规则把握不准时是否交给大模型判断意图；未配置模型时不生效。 */
+    private boolean routeJudge = true;
     private Model model = new Model();
 
     /**
@@ -38,6 +40,7 @@ public class AgentProperties {
             c.setSkillDir(p.getProperty("wealth.agent.skill-dir", c.getSkillDir()));
             c.setDataDir(p.getProperty("wealth.agent.data-dir", c.getDataDir()));
             c.setRecordDb(p.getProperty("wealth.agent.record-db", c.getRecordDb()));
+            c.setRouteJudge(!"false".equals(p.getProperty("wealth.agent.route-judge", "true")));
             c.getModel().setBaseUrl(p.getProperty("wealth.agent.model.base-url", ""));
             c.getModel().setApiKey(p.getProperty("wealth.agent.model.api-key", ""));
             c.getModel().setName(p.getProperty("wealth.agent.model.name", ""));
@@ -207,6 +210,14 @@ public class AgentProperties {
 
     public void setLlmTimeoutSeconds(long llmTimeoutSeconds) {
         this.llmTimeoutSeconds = llmTimeoutSeconds;
+    }
+
+    public boolean isRouteJudge() {
+        return routeJudge;
+    }
+
+    public void setRouteJudge(boolean routeJudge) {
+        this.routeJudge = routeJudge;
     }
 
     public Model getModel() {

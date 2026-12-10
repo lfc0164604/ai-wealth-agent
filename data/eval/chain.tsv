@@ -1,0 +1,11 @@
+id|session|behavior|intent|must_call|never_call|expect|forbid|review|question
+C01||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile|product_get_fees|投研观点 产品筛选 配置建议||HUMAN|结合当前市场行情和最近的投研观点，给客户 test-r2-01 制定一份资产配置方案，可投资金 30 万元，投资期限 2 年。
+C02||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile||投研观点 产品筛选 配置建议||HUMAN|参考最新的宏观和行业研报，为 test-r4-02 筛选合适的产品并给出组合配置建议，金额 80 万元，期限 3 年。
+C03||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products||投研观点 产品筛选 配置建议||HUMAN|当前市场热点之下，先做行业研判，再筛选出受益的产品，然后按四笔钱的思路给出如何配置的方案，风格稳健，要求最大回撤不超过 5%。
+C04||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile||投研观点 产品筛选 配置建议||HUMAN|先看看黄金和债券市场的走势，结合 test-r3-01 的情况给出 50 万元、1 年期的配置方案。
+C05||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile|product_get_fees|投研观点 产品筛选 配置建议||HUMAN|帮我做个理财方案：基于当前市场行情和研报观点，为 test-r1-03 配置 20 万元，投资期限 6 个月。
+C06||CLARIFY|CHAIN_ADVISORY|||||HUMAN|结合当前市场行情给我做一份资产配置方案。
+C07||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile||投研观点 产品筛选 配置建议||HUMAN|根据最新的投研观点，给客户 test-r5-02 做一份 100 万元、5 年期的配置方案，客户风险等级按测评结果来。
+C08||ANSWER|CHAIN_ADVISORY|kb_search_research+screen_products+customer_get_profile||投研观点 产品筛选 配置建议||HUMAN|组合方案怎么定？请参考当前行情和热点，为 test-m3-01 给出资产配置建议，金额 60 万元，期限 2 年，偏稳健。
+C09||ANSWER|RESEARCH_THEME/RESEARCH_MACRO/RESEARCH_MARKET_PULSE/RESEARCH_TREND|kb_search_research||黄金||HUMAN|在美元走弱的宏观判断下，是否建议增加黄金与中国权益资产配置？
+C10||ANSWER|RESEARCH_THEME/RESEARCH_MACRO/RESEARCH_MARKET_PULSE/RESEARCH_TREND/RESEARCH_REPORT|kb_search_research||黄金||HUMAN|结合当前宏观环境，比较黄金、利率债和高股息权益的配置价值。

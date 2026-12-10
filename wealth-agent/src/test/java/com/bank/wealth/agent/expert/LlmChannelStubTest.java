@@ -180,7 +180,7 @@ class LlmChannelStubTest {
         LlmExpert expert = new LlmExpert("product", "product-insight", ExpertRegistry.BASE_PROMPT,
                 // 模型基地址原样使用，不自动补 /v1，接入时需写完整到版本路径
                 LlmExpert.model(baseUrl + "/v1", "stub-key", "stub-model", 0.1, 512, 60, 1), gateway.connect(),
-                SkillLibraries.open(SKILL_DIR), 8, 60);
+                SkillLibraries.open(SKILL_DIR), 8, 60, null);
         TraceCollector trace = new TraceCollector("trace-stub");
         StringBuilder deltas = new StringBuilder();
 

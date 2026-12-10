@@ -81,6 +81,8 @@ export interface RunRow {
 export interface RunDetail extends ChatResult {
   intent_candidates: Record<string, number>
   intent_matched: string[]
+  /** 意图由谁最终判定：rule 为规则打分，llm 为规则把握不准时由大模型判定 */
+  route_decided_by?: string
   products_mentioned: string[]
   execution_status: string
   route_target: string
