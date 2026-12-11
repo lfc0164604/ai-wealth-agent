@@ -53,6 +53,11 @@ public final class McpToolRegistry {
                 } finally {
                     long ms = (System.nanoTime() - t0) / 1_000_000;
                     audit.record(null, d.name(), toJson(args), status, ms, summary);
+                    if ("ok".equals(status)) {
+                        log.info("工具调用 {} 参数={} -> 成功，耗时 {}ms", d.name(), toJson(args), ms);
+                    } else {
+                        log.warn("工具调用 {} 参数={} -> 失败（{}）：{}", d.name(), toJson(args), status, summary);
+                    }
                 }
             }));
         }

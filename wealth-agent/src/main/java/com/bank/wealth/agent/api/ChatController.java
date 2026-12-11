@@ -32,25 +32,43 @@ public class ChatController {
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody ChatRequest req) {
         requireQuestion(req);
-        return orchestrator.ask(req.sessionId(), req.question(), null, req.customerId()).toMap();
+        log.info("收到请求（同步）：会话={}，客户={}，问题=\"{}\"", req.sessionId(), req.customerId(), brief(req.question()));
+        long startedAt = System.nanoTime();
+        Answer a = orchestrator.ask(req.sessionId(), req.question(), null, req.customerId());
+        log.info("请求完成（同步）：调用链={}，意图={}，状态={}，耗时={}ms", a.traceId(), a.intentCode(), a.status(),
+                (System.nanoTime() - startedAt) / 1_000_000);
+        return a.toMap();
     }
 
     /** 事件顺序：delta（增量文本）-> answer（完整结果）；出参带 trace_id，可调用 /api/runs/{trace_id} 回放调用链。 */
     @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<Map<String, Object>>> stream(@RequestBody ChatRequest req) {
         requireQuestion(req);
+        log.info("收到请求（流式）：会话={}，客户={}，问题=\"{}\"", req.sessionId(), req.customerId(), brief(req.question()));
+        long startedAt = System.nanoTime();
         return Flux.<ServerSentEvent<Map<String, Object>>>create(sink -> {
             try {
                 Answer a = orchestrator.ask(req.sessionId(), req.question(),
                         delta -> sink.next(event("delta", Map.of("text", delta))), req.customerId());
+                log.info("请求完成（流式）：调用链={}，意图={}，状态={}，耗时={}ms", a.traceId(), a.intentCode(), a.status(),
+                        (System.nanoTime() - startedAt) / 1_000_000);
                 sink.next(event("answer", a.toMap()));
                 sink.complete();
             } catch (RuntimeException e) {
+                log.error("请求失败（流式）：会话={}", req.sessionId(), e);
                 sink.next(event("error", Map.of("code", "INTERNAL_ERROR", "message", String.valueOf(e.getMessage()))));
                 sink.complete();
             }
         }).subscribeOn(Schedulers.boundedElastic());
     }
+
+    /** 日志里的问题摘要：过长或带换行时不便阅读，截断并去掉换行。 */
+    private static String brief(String question) {
+        String s = question == null ? "" : question.replaceAll("\\s+", " ");
+        return s.length() > 80 ? s.substring(0, 80) + "..." : s;
+    }
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ChatController.class);
 
     /** 空白问题属于请求参数错误，返回 400，不进入编排流程。 */
     private static void requireQuestion(ChatRequest req) {
@@ -71,6 +89,7 @@ public class ChatController {
     @ExceptionHandler(InvalidRequest.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> invalid(InvalidRequest e) {
+        log.warn("请求被拒绝：{}", e.getMessage());
         return Map.of("error", e.code, "message", e.getMessage());
     }
 

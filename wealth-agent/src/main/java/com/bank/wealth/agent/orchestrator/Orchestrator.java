@@ -100,22 +100,30 @@ public final class Orchestrator {
     /** defaultCustomerId：页面上选定的当前服务客户；问题里没有写客户编号时使用。 */
     public Answer ask(String sessionId, String question, Consumer<String> onDelta, String defaultCustomerId) {
         String q = question == null ? "" : question.trim();
+        long startedAt = System.nanoTime();
         TraceCollector trace = new TraceCollector("run-" + UUID.randomUUID());
         SessionState session = sessions.get(sessionId);
 
         // 1. 意图识别；没有命中且处于多轮对话中时，视为对上一问的追问；没有上文则按超出范围处理
         RouteDecision route = router.route(q);
         boolean followUp = false;
+        log.info("[{}] 意图识别：{}（命中：{}，候选得分：{}）", trace.traceId(), route.code(), route.matchedPatterns(),
+                route.topCandidates());
         // 规则把握不准时交给大模型在意图清单中判断。红线已由规则判定，不会走到这里；
         // 处于多轮对话中的追问沿用上文，不重复判断。模型调用失败或给出清单外的意图时沿用规则结论。
         if (judge != null && IntentRouter.uncertain(route) && session.lastIntentCode() == null
                 && !route.code().startsWith("RED_LINE_") && !CollaborationChain.INTENT.equals(route.code())) {
+            log.info("[{}] 规则把握不准，交由大模型判断意图", trace.traceId());
             Optional<String> picked = judge.judge(q, router.judgeOptions(), route.productsMentioned()).filter(router::hasIntent);
             if (picked.isPresent()) {
+                log.info("[{}] 大模型判定意图：{}", trace.traceId(), picked.get());
                 route = router.rejudge(route, picked.get());
+            } else {
+                log.info("[{}] 大模型未给出清单内的意图，沿用规则结论", trace.traceId());
             }
         }
         if ("UNKNOWN".equals(route.code()) && session.lastIntentCode() != null) {
+            log.info("[{}] 未识别出意图，按上一轮意图 {} 处理（追问）", trace.traceId(), session.lastIntentCode());
             route = new RouteDecision(session.lastIntentCode(), session.lastPrimary(),
                     agentOf(session.lastPrimary()), 0.3, route.matchedPatterns(), route.topCandidates(),
                     route.productsMentioned().isEmpty() ? session.lastProducts() : route.productsMentioned());
@@ -128,6 +136,7 @@ public final class Orchestrator {
         // 2. 输入护栏：红线问题、超出范围、问候不进入模型
         Decision in = guard.checkInput(q, route);
         if (in.blocked()) {
+            log.warn("[{}] 输入护栏拦截：{}（{}），问题=\"{}\"", trace.traceId(), route.code(), in.action(), brief(q));
             return finish(trace, session, q, route, in.text(), "input_guard", in.action(), in.code(), List.of());
         }
 
@@ -161,6 +170,7 @@ public final class Orchestrator {
             text = clarifyText(session, customerId, q);
             status = "CLARIFY";
             path = "clarify";
+            log.info("[{}] 信息不足，先澄清（客户={}，已有槽位={}）", trace.traceId(), customerId, merged);
             emit(text, onDelta);
         } else {
             String agent = route.agent();
@@ -169,19 +179,31 @@ public final class Orchestrator {
             boolean chain = CollaborationChain.INTENT.equals(route.code());
             Expert expert = experts.get(agent);
             path = chain ? CollaborationChain.path(experts.mode()) : "expert:" + agent + ":" + experts.mode();
+            long expertStart = System.nanoTime();
+            if (chain) {
+                log.info("[{}] 分派协作链：{}（通道={}，客户={}）", trace.traceId(), CollaborationChain.agentsPath(), experts.mode(),
+                        customerId);
+            } else {
+                log.info("[{}] 分派子智能体 {}（通道={}，客户={}，产品={}）", trace.traceId(), agent, experts.mode(), customerId,
+                        products);
+            }
             try {
                 Output out = chain ? CollaborationChain.run(req, experts, trace, delta -> emit(delta, onDelta))
                         : expert.answer(req, trace, delta -> emit(delta, onDelta));
                 text = out.text();
+                log.info("[{}] 子智能体返回（{}，耗时 {}ms，回答 {} 字）", trace.traceId(), path,
+                        (System.nanoTime() - expertStart) / 1_000_000, text.length());
                 if (out.citations() != null && !out.citations().isEmpty()) {
                     text = text + "\n\n引用来源：" + String.join("；", out.citations());
                 }
             } catch (ToolFailure e) {
                 status = "ERROR";
+                log.warn("[{}] 子智能体调用工具失败（{}）：{}", trace.traceId(), e.code(), e.getMessage());
                 text = "数据服务暂时无法完成这次查询（" + e.code() + "），请稍后重试，或联系理财经理通过柜台系统查询。";
                 emit(text, onDelta);
             } catch (Exception e) {
                 status = "ERROR";
+                log.error("[{}] 子智能体执行失败", trace.traceId(), e);
                 text = "智能体本次未能完成回答，请稍后重试；如持续出现，请联系管理员并提供调用链编号 " + trace.traceId() + "。";
                 emit(text, onDelta);
             }
@@ -201,16 +223,31 @@ public final class Orchestrator {
         OutputDecision od = guard.checkOutput(text);
         if (od.blocked()) {
             guardrail = od.code();
+            log.warn("[{}] 输出护栏：{}，已按规则处理", trace.traceId(), od.code());
             text = od.text();
             status = "BLOCKED";
         }
         String notice = guard.conclusionNotice(text);
         if (notice != null) {
+            log.info("[{}] 输出护栏：含结论性表述，已追加提示", trace.traceId());
             text = text + "\n\n" + notice;
             guardrail = guardrail == null ? "CONCLUSION_NOTICE" : guardrail;
         }
         List<String> ungrounded = guard.ungroundedNumbers(text, q, trace.evidence(), trace.derivedValues());
+        if (!ungrounded.isEmpty()) {
+            log.warn("[{}] 输出护栏：{} 处数字没有数据依据：{}", trace.traceId(), ungrounded.size(), ungrounded);
+        }
+        log.info("[{}] 回答完成：意图={}，状态={}，路径={}，耗时={}ms", trace.traceId(), route.code(), status, path,
+                (System.nanoTime() - startedAt) / 1_000_000);
         return finish(trace, session, q, route, text, path, status, guardrail, ungrounded);
+    }
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Orchestrator.class);
+
+    /** 日志里的问题摘要：过长或带换行时不便阅读，截断并去掉换行。 */
+    private static String brief(String q) {
+        String s = q.replaceAll("\\s+", " ");
+        return s.length() > 80 ? s.substring(0, 80) + "..." : s;
     }
 
     private static final java.util.regex.Pattern NEED_LIST = java.util.regex.Pattern

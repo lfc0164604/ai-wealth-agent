@@ -28,14 +28,18 @@ public class RunController {
     @GetMapping("/runs")
     public Map<String, Object> runs(@RequestParam(value = "limit", defaultValue = "50") int limit,
             @RequestParam(value = "sessionId", required = false) String sessionId) {
+        log.info("查询执行记录：会话={}，最近 {} 条", sessionId, limit);
         return Map.of("runs", stack.records().history(limit, sessionId), "mode", stack.mode());
     }
 
     /** 调用链明细：意图候选、技能加载、模型调用、工具调用及耗时。 */
     @GetMapping("/runs/{traceId}")
     public Map<String, Object> run(@PathVariable("traceId") String traceId) {
+        log.info("查询调用链明细：{}", traceId);
         return stack.records().find(traceId).orElseThrow(() -> new NotFound(traceId));
     }
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RunController.class);
 
     @GetMapping("/intents")
     public Map<String, Object> intents() {

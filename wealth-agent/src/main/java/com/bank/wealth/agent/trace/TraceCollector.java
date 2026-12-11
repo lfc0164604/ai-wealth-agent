@@ -26,6 +26,9 @@ public final class TraceCollector {
 
     public record SkillLoad(String agent, long atMs, String state) {}
 
+    /** 每次工具调用、模型调用、技能加载在控制台各打印一行，带调用链编号，便于对照页面操作回看。 */
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TraceCollector.class);
+
     private final String traceId;
     private final long startNanos = System.nanoTime();
     private final Instant startedAt = Instant.now();
@@ -89,33 +92,49 @@ public final class TraceCollector {
     public void recordToolCall(String agent, String tool, long startMs, long endMs, String state) {
         enterAgent(agent);
         toolCalls.add(new ToolCall(agent, tool, tool, startMs, endMs, state));
+        log.info("[{}] 工具调用 {}.{} -> {}，耗时 {}ms", traceId, agent, tool, state, endMs - startMs);
     }
 
     public void recordModelCall(String agent, long startMs, long endMs, Integer inputTokens, Integer outputTokens) {
         enterAgent(agent);
         modelCalls.add(new ModelCall(agent, startMs, endMs, inputTokens, outputTokens));
+        logModelCall(agent, startMs, endMs, inputTokens, outputTokens);
+    }
+
+    private void logModelCall(String agent, long startMs, long endMs, Integer inputTokens, Integer outputTokens) {
+        log.info("[{}] 模型调用 {} 结束，耗时 {}ms，输入 {} tokens，输出 {} tokens", traceId, agent, endMs - startMs,
+                inputTokens, outputTokens);
     }
 
     public void onEvent(String agent, AgentEvent event) {
         switch (event) {
-            case ToolCallStartEvent e -> toolStart.put(e.getToolCallId(), elapsedMs());
+            case ToolCallStartEvent e -> {
+                toolStart.put(e.getToolCallId(), elapsedMs());
+                if (!SKILL_LOAD_TOOL.equals(e.getToolCallName())) {
+                    log.info("[{}] 工具调用 {}.{} 开始", traceId, agent, e.getToolCallName());
+                }
+            }
             case ToolResultEndEvent e -> {
                 long end = elapsedMs();
                 long start = toolStart.getOrDefault(e.getToolCallId(), end);
                 if (SKILL_LOAD_TOOL.equals(e.getToolCallName())) {
                     skillsLoaded.add(new SkillLoad(agent, start, String.valueOf(e.getState())));
+                    log.info("[{}] 技能加载 {} -> {}，耗时 {}ms", traceId, agent, e.getState(), end - start);
                 } else {
                     toolCalls.add(new ToolCall(agent, e.getToolCallId(), e.getToolCallName(), start, end,
                             String.valueOf(e.getState())));
+                    log.info("[{}] 工具调用 {}.{} -> {}，耗时 {}ms", traceId, agent, e.getToolCallName(), e.getState(),
+                            end - start);
                 }
             }
             case ModelCallStartEvent e -> modelStart.put(e.getReplyId(), elapsedMs());
             case ModelCallEndEvent e -> {
                 long end = elapsedMs();
                 long start = modelStart.getOrDefault(e.getReplyId(), end);
-                modelCalls.add(new ModelCall(agent, start, end,
-                        e.getUsage() == null ? null : e.getUsage().getInputTokens(),
-                        e.getUsage() == null ? null : e.getUsage().getOutputTokens()));
+                Integer in = e.getUsage() == null ? null : e.getUsage().getInputTokens();
+                Integer out = e.getUsage() == null ? null : e.getUsage().getOutputTokens();
+                modelCalls.add(new ModelCall(agent, start, end, in, out));
+                logModelCall(agent, start, end, in, out);
             }
             case TextBlockDeltaEvent e -> {
                 if (firstTokenMs < 0 && !e.getDelta().isEmpty()) {

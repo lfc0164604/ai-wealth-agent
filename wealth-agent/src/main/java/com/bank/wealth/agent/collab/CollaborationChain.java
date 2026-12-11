@@ -27,6 +27,8 @@ public final class CollaborationChain {
     private record Step(String agent, String code, String primary, String title, String task) {
     }
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CollaborationChain.class);
+
     private static final List<Step> STEPS = List.of(
             new Step("knowledge-consult", "RESEARCH_MARKET_PULSE", "RESEARCH", "投研观点", """
                     任务：市场与投研观点。针对下面的配置需求，先检索知识库中的资讯和研报，必要时查询行情，
@@ -62,8 +64,11 @@ public final class CollaborationChain {
         Set<String> citations = new LinkedHashSet<>();
         StringBuilder upstream = new StringBuilder();
         for (Step step : STEPS) {
+            int index = STEPS.indexOf(step) + 1;
+            log.info("[{}] 协作链 {}/{} {}（{}）开始", trace.traceId(), index, STEPS.size(), step.title(), step.agent());
             emit("\n\n### " + step.title() + "\n\n", onDelta);
             text.append("\n\n### ").append(step.title()).append("\n\n");
+            long stepStart = System.nanoTime();
             Output out = experts.get(step.agent()).answer(request(base, step, upstream.toString(), experts.mode()),
                     trace,
                     delta -> emit(delta, onDelta));
@@ -71,6 +76,8 @@ public final class CollaborationChain {
             if (body.isEmpty()) {
                 throw new IllegalStateException("协作链环节未产生输出: " + step.agent());
             }
+            log.info("[{}] 协作链 {}/{} {} 结束，耗时 {}ms，结论 {} 字", trace.traceId(), index, STEPS.size(), step.title(),
+                    (System.nanoTime() - stepStart) / 1_000_000, body.length());
             text.append(body);
             if (out.citations() != null) {
                 citations.addAll(out.citations());
