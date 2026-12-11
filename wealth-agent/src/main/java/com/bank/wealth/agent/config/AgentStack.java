@@ -7,6 +7,8 @@ import com.bank.wealth.agent.intent.ProductLexicon;
 import com.bank.wealth.agent.mcp.McpToolGateway;
 import com.bank.wealth.agent.orchestrator.Orchestrator;
 import com.bank.wealth.agent.rule.RuleConfig;
+import com.bank.wealth.agent.session.LlmSessionSummarizer;
+import com.bank.wealth.agent.session.SessionPersistence;
 import com.bank.wealth.agent.session.SessionStore;
 import com.bank.wealth.agent.skill.SkillLibraries;
 import com.bank.wealth.agent.slot.SlotFiller;
@@ -61,8 +63,17 @@ public final class AgentStack implements AutoCloseable {
             AgentProperties.Model m = props.getModel();
             judge = new LlmRouterJudge(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds());
         }
-        this.orchestrator = new Orchestrator(router, compliance, new SlotFiller(), new SessionStore(props.getSessionTtlSeconds()),
-                experts, records, props.getHistoryTurns(), judge);
+        // 配置了模型时，长对话中超出保留范围的轮次由模型整理成摘要
+        LlmSessionSummarizer summarizer = null;
+        if ("llm".equals(mode) && props.isSessionSummary()) {
+            AgentProperties.Model m = props.getModel();
+            summarizer = new LlmSessionSummarizer(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds());
+        }
+        // 会话状态与执行记录保存在同一个库，服务重启后恢复
+        String jdbcUrl = "jdbc:sqlite:" + AgentProperties.resolve(props.getRecordDb());
+        this.orchestrator = new Orchestrator(router, compliance, new SlotFiller(),
+                new SessionStore(props.getSessionTtlSeconds(), new SessionPersistence(jdbcUrl)),
+                experts, records, props.getHistoryTurns(), judge, summarizer);
     }
 
     public static AgentStack open(AgentProperties props) {

@@ -14,6 +14,7 @@ import com.bank.wealth.agent.intent.LlmRouterJudge;
 import com.bank.wealth.agent.mcp.McpToolGateway.ToolFailure;
 import com.bank.wealth.agent.rule.RuleConfig.CompiledCompliance;
 import com.bank.wealth.agent.session.SessionState;
+import com.bank.wealth.agent.session.LlmSessionSummarizer;
 import com.bank.wealth.agent.session.SessionStore;
 import com.bank.wealth.agent.slot.SlotFiller;
 import com.bank.wealth.agent.slot.SlotFiller.Slots;
@@ -25,7 +26,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -70,6 +75,16 @@ public final class Orchestrator {
     private final int historyTurns;
     /** 规则把握不准时替规则判断意图的大模型；未配置模型时为空，全部按规则判定。 */
     private final LlmRouterJudge judge;
+    /** 长对话中把超出保留范围的轮次整理成摘要的模型；未配置时为空，不产生摘要。 */
+    private final LlmSessionSummarizer summarizer;
+    /** 后台生成对话摘要的线程；守护线程，服务停止时随之结束。 */
+    private final ExecutorService summaryExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "session-summary");
+        t.setDaemon(true);
+        return t;
+    });
+    /** 正在后台生成摘要的会话。 */
+    private final Set<String> summarizing = ConcurrentHashMap.newKeySet();
 
     public Orchestrator(IntentRouter router, CompiledCompliance compliance, SlotFiller slots, SessionStore sessions,
             ExpertRegistry experts, RunRecordStore records, int historyTurns) {
@@ -78,6 +93,13 @@ public final class Orchestrator {
 
     public Orchestrator(IntentRouter router, CompiledCompliance compliance, SlotFiller slots, SessionStore sessions,
             ExpertRegistry experts, RunRecordStore records, int historyTurns, LlmRouterJudge judge) {
+        this(router, compliance, slots, sessions, experts, records, historyTurns, judge, null);
+    }
+
+    /** summarizer：长对话中把超出保留范围的轮次整理成摘要；未配置模型时为空，不产生摘要。 */
+    public Orchestrator(IntentRouter router, CompiledCompliance compliance, SlotFiller slots, SessionStore sessions,
+            ExpertRegistry experts, RunRecordStore records, int historyTurns, LlmRouterJudge judge,
+            LlmSessionSummarizer summarizer) {
         this.router = router;
         this.guard = new ComplianceGuard(compliance);
         this.slots = slots;
@@ -87,6 +109,7 @@ public final class Orchestrator {
         this.clarifyTemplates = compliance.clarifyTemplates() == null ? Map.of() : compliance.clarifyTemplates();
         this.historyTurns = historyTurns;
         this.judge = judge;
+        this.summarizer = summarizer;
     }
 
     public Answer ask(String sessionId, String question) {
@@ -334,15 +357,62 @@ public final class Orchestrator {
 
     private String dialogueContext(SessionState session) {
         List<String[]> turns = new ArrayList<>(session.recentTurns(historyTurns));
-        if (turns.isEmpty()) {
+        // 摘要在后台生成，可能还没赶上提问的速度：尚未并入摘要的轮次先带着原文，不因等待摘要而丢失
+        List<String[]> waiting = session.pendingSummary();
+        String summary = session.summary();
+        if (turns.isEmpty() && summary.isEmpty() && waiting.isEmpty()) {
             return null;
         }
         StringBuilder sb = new StringBuilder();
+        // 更早的对话只保留摘要，避免长对话的上下文随轮数增加而丢失
+        if (!summary.isEmpty()) {
+            sb.append("此前对话摘要：").append(summary).append('\n');
+        }
+        for (String[] t : waiting.subList(Math.max(0, waiting.size() - SessionState.RECENT_TURNS), waiting.size())) {
+            sb.append("更早的对话：用户问 ").append(cut(t[0], 120)).append("；助手答 ").append(cut(t[1], 240)).append('\n');
+        }
         for (String[] t : turns) {
             sb.append("用户上一问：").append(cut(t[0], 200)).append('\n');
             sb.append("助手上一答：").append(cut(t[1], 400)).append('\n');
         }
         return sb.toString();
+    }
+
+    /**
+     * 把已超出保留范围的轮次并入对话摘要。摘要生成失败时这些轮次保留到下一轮再试，不影响本次回答。
+     * 模型调用一次需要数秒，所以放在回答返回之后的后台线程执行；同一会话同时只做一个摘要，
+     * 上一个还没做完时本轮先不处理，待摘要的轮次留到下一轮。
+     */
+    private void summarizeAsync(String traceId, SessionState session) {
+        if (summarizer == null || session.pendingSummary().isEmpty() || !summarizing.add(session.id())) {
+            return;
+        }
+        summaryExecutor.submit(() -> {
+            try {
+                summarize(traceId, session);
+                sessions.save(session);
+            } catch (RuntimeException e) {
+                log.warn("[{}] 对话摘要处理异常：会话 {}", traceId, session.id(), e.toString());
+            } finally {
+                summarizing.remove(session.id());
+            }
+        });
+    }
+
+    private void summarize(String traceId, SessionState session) {
+        List<String[]> pending = session.pendingSummary();
+        if (pending.isEmpty()) {
+            return;
+        }
+        long start = System.nanoTime();
+        boolean updated = summarizer.summarize(session.summary(), pending).map(s -> {
+            session.applySummary(s, pending);
+            return true;
+        }).orElse(false);
+        if (updated) {
+            log.info("[{}] 对话摘要更新：并入 {} 轮，摘要 {} 字，耗时 {}ms", traceId, pending.size(), session.summary().length(),
+                    (System.nanoTime() - start) / 1_000_000);
+        }
     }
 
     private Answer finish(TraceCollector trace, SessionState session, String q, RouteDecision route, String text, String path,
@@ -351,6 +421,13 @@ public final class Orchestrator {
         session.addTurn(q, text);
         if (!"UNKNOWN".equals(route.code())) {
             session.setLastIntent(route.code(), route.primary());
+        }
+        summarizeAsync(trace.traceId(), session);
+        // 回答已经生成，会话落库失败不影响本次回答，只记录日志
+        try {
+            sessions.save(session);
+        } catch (RuntimeException e) {
+            log.error("[{}] 会话状态保存失败：会话 {}", trace.traceId(), session.id(), e);
         }
         List<String> toolNames = trace.toolCalls().stream().map(TraceCollector.ToolCall::tool).distinct().toList();
         Map<String, Object> traceMap = new LinkedHashMap<>(trace.toMap());

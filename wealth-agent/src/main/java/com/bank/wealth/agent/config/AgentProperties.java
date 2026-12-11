@@ -24,6 +24,8 @@ public class AgentProperties {
     private long llmTimeoutSeconds = 120;
     /** 规则把握不准时是否交给大模型判断意图；未配置模型时不生效。 */
     private boolean routeJudge = true;
+    /** 长对话中是否把超出保留范围的轮次整理成摘要；未配置模型时不生效。 */
+    private boolean sessionSummary = true;
     private Model model = new Model();
 
     /**
@@ -41,6 +43,7 @@ public class AgentProperties {
             c.setDataDir(p.getProperty("wealth.agent.data-dir", c.getDataDir()));
             c.setRecordDb(p.getProperty("wealth.agent.record-db", c.getRecordDb()));
             c.setRouteJudge(!"false".equals(p.getProperty("wealth.agent.route-judge", "true")));
+            c.setSessionSummary(!"false".equals(p.getProperty("wealth.agent.session-summary", "true")));
             c.getModel().setBaseUrl(p.getProperty("wealth.agent.model.base-url", ""));
             c.getModel().setApiKey(p.getProperty("wealth.agent.model.api-key", ""));
             c.getModel().setName(p.getProperty("wealth.agent.model.name", ""));
@@ -70,6 +73,9 @@ public class AgentProperties {
         }
         if ((v = env("WEALTH_AGENT_ROUTEJUDGE")) != null) {
             c.setRouteJudge(!"false".equalsIgnoreCase(v));
+        }
+        if ((v = env("WEALTH_AGENT_SESSIONSUMMARY")) != null) {
+            c.setSessionSummary(!"false".equalsIgnoreCase(v));
         }
         if ((v = env("WEALTH_AGENT_MODEL_BASEURL")) != null) {
             c.getModel().setBaseUrl(v);
@@ -257,6 +263,14 @@ public class AgentProperties {
 
     public void setRouteJudge(boolean routeJudge) {
         this.routeJudge = routeJudge;
+    }
+
+    public boolean isSessionSummary() {
+        return sessionSummary;
+    }
+
+    public void setSessionSummary(boolean sessionSummary) {
+        this.sessionSummary = sessionSummary;
     }
 
     public Model getModel() {
