@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 知识库混合检索：关键词（{@link BM25Index}）+ 向量相似度。
  * <p>同时配置了嵌入模型并且文档向量已建立时走混合检索；否则退回纯关键词检索
- * （只受关键词得分门槛约束）。混合检索只返回向量相似度不低于阈值的片段：关键词命中的片段也要过阈值，
+ * （只受关键词得分门槛约束）。混合检索只返回向量相似度不低于阈值的片段：关键词命中的片段也要过阈值（关键词得分很高的强命中除外），
  * 关键词没有命中但语义相近的片段同样可以返回。
  */
 public final class HybridIndex {
@@ -39,9 +39,10 @@ public final class HybridIndex {
      *
      * @param minVectorScore 向量相似度低于该值的片段不返回，对关键词命中的片段同样生效
      * @param minBm25Score 关键词原始得分低于该值的片段视为关键词没有命中
+     * @param strongBm25Score 关键词原始得分达到该值的片段视为强命中，不受向量相似度阈值限制
      */
     public record Settings(Embedder embedder, Path cacheFile, String cacheKey, double bm25Weight,
-            double vectorWeight, double minVectorScore, double minBm25Score) {}
+            double vectorWeight, double minVectorScore, double minBm25Score, double strongBm25Score) {}
 
     public record Hit(BM25Index.Doc doc, double score, double bm25, double vector) {}
 
@@ -145,9 +146,10 @@ public final class HybridIndex {
                     cands.put(i, new double[] {0, cos});
                 }
             }
-            // 相似度门槛对所有片段生效：关键词命中但与问题不相近的片段也不返回
+            // 相似度门槛对所有片段生效：关键词命中但与问题不相近的片段也不返回；关键词得分很高的片段除外
             for (Iterator<Map.Entry<Integer, double[]>> it = cands.entrySet().iterator(); it.hasNext();) {
-                if (it.next().getValue()[1] < settings.minVectorScore()) {
+                double[] c = it.next().getValue();
+                if (c[1] < settings.minVectorScore() && c[0] < settings.strongBm25Score()) {
                     it.remove();
                 }
             }

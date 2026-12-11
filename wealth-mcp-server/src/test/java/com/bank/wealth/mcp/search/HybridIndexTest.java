@@ -55,7 +55,7 @@ class HybridIndexTest {
     }
 
     private static HybridIndex.Settings settings(KeywordEmbedder embedder, Path cache, String key) {
-        return new HybridIndex.Settings(embedder, cache, key, 0.5, 0.5, 0.35, 0);
+        return new HybridIndex.Settings(embedder, cache, key, 0.5, 0.5, 0.35, 0, 10);
     }
 
     @Test
@@ -88,14 +88,27 @@ class HybridIndexTest {
     void vectorThresholdAlsoAppliesToKeywordHits() {
         // “理财净值回撤”只靠关键词命中文档 c（相似度为 0），低于阈值后不返回
         HybridIndex loose = new HybridIndex(docs(),
-                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v1.json"), "k", 0.5, 0.5, 0, 0));
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v1.json"), "k", 0.5, 0.5, 0, 0, 10));
         assertEquals(List.of("c"), loose.search("贵金属 理财净值回撤", 5).hits().stream()
                 .filter(h -> h.doc().id().equals("c")).map(h -> h.doc().id()).toList());
 
         HybridIndex strict = new HybridIndex(docs(),
-                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 0));
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 0, 10));
         assertTrue(strict.search("贵金属 理财净值回撤", 5).hits().stream().noneMatch(h -> h.doc().id().equals("c")));
         assertEquals("a", strict.search("黄金价格", 5).hits().get(0).doc().id(), "相似度足够的关键词命中照常返回");
+    }
+
+    @Test
+    void strongKeywordHitIsExemptFromVectorThreshold() {
+        // 文档 c 只靠关键词命中、相似度为 0：关键词得分达到强命中的门槛时照常返回，否则被阈值过滤
+        String query = "贵金属 固定收益类理财产品净值回撤";
+        HybridIndex exempt = new HybridIndex(docs(),
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v1.json"), "k", 0.5, 0.5, 0.5, 0, 0.01));
+        HybridIndex strict = new HybridIndex(docs(),
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 0, 100));
+        assertEquals(List.of("c"), exempt.search(query, 5).hits().stream()
+                .filter(h -> h.doc().id().equals("c")).map(h -> h.doc().id()).toList());
+        assertTrue(strict.search(query, 5).hits().stream().noneMatch(h -> h.doc().id().equals("c")));
     }
 
     @Test
@@ -104,9 +117,9 @@ class HybridIndexTest {
         KeywordEmbedder embedder = new KeywordEmbedder();
         embedder.fail = true;
         HybridIndex low = new HybridIndex(docs(),
-                new HybridIndex.Settings(embedder, tmp.resolve("v1.json"), "k", 0.5, 0.5, 0.5, 0));
+                new HybridIndex.Settings(embedder, tmp.resolve("v1.json"), "k", 0.5, 0.5, 0.5, 0, 10));
         HybridIndex high = new HybridIndex(docs(),
-                new HybridIndex.Settings(embedder, tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 100));
+                new HybridIndex.Settings(embedder, tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 100, 100));
         assertEquals("a", low.search("黄金价格", 5).hits().get(0).doc().id());
         assertTrue(high.search("黄金价格", 5).hits().isEmpty());
     }

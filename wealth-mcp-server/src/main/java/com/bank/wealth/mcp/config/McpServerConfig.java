@@ -71,10 +71,11 @@ public class McpServerConfig {
                     new EmbeddingClient(e.getBaseUrl(), e.getApiKey(), e.getModel(), e.getDimensions(),
                             (int) e.getTimeoutSeconds());
             settings = new HybridIndex.Settings(client, props.vectorCachePath(), e.getModel() + ":" + e.getDimensions(),
-                    k.getBm25Weight(), k.getVectorWeight(), k.getProductMinVectorScore(), k.getMinBm25Score());
+                    k.getBm25Weight(), k.getVectorWeight(), k.getProductMinVectorScore(), k.getMinBm25Score(),
+                    k.getStrongBm25Score());
             researchSettings = new HybridIndex.Settings(client, props.vectorCachePath(),
                     e.getModel() + ":" + e.getDimensions(), k.getBm25Weight(), k.getVectorWeight(),
-                    k.getResearchMinVectorScore(), k.getMinBm25Score());
+                    k.getResearchMinVectorScore(), k.getMinBm25Score(), k.getStrongBm25Score());
         }
         return new KnowledgeTools(repo, settings, researchSettings);
     }

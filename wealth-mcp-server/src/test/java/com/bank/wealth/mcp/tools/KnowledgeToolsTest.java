@@ -51,8 +51,8 @@ class KnowledgeToolsTest {
     @Test
     void vectorThresholdIsConfiguredPerKnowledgeBase() throws Exception {
         KnowledgeTools tools = new KnowledgeTools(repo(),
-                new HybridIndex.Settings(FLAT, tmp.resolve("p.json"), "t", 0.5, 0.5, 0.5, 0),
-                new HybridIndex.Settings(FLAT, tmp.resolve("r.json"), "t", 0.5, 0.5, 1.5, 0));
+                new HybridIndex.Settings(FLAT, tmp.resolve("p.json"), "t", 0.5, 0.5, 0.5, 0, 10),
+                new HybridIndex.Settings(FLAT, tmp.resolve("r.json"), "t", 0.5, 0.5, 1.5, 0, 10));
         Map<String, Object> products = call(tools, "kb_search_products", Map.of("query", "稳健"));
         assertEquals("hybrid", products.get("retriever"));
         assertFalse(((List<?>) products.get("hits")).isEmpty());
@@ -66,7 +66,7 @@ class KnowledgeToolsTest {
     void dateFilterAppliesToHybridHits() throws Exception {
         Embedder flat = FLAT;
         KnowledgeTools tools = new KnowledgeTools(repo(),
-                new HybridIndex.Settings(flat, tmp.resolve("kb-vectors.json"), "test", 0.5, 0.5, 0.35, 0));
+                new HybridIndex.Settings(flat, tmp.resolve("kb-vectors.json"), "test", 0.5, 0.5, 0.35, 0, 10));
 
         Map<String, Object> all = call(tools, "kb_search_research", Map.of("query", "黄金", "top_k", 300));
         assertEquals("hybrid", all.get("retriever"));

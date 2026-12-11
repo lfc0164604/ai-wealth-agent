@@ -37,6 +37,8 @@ public class WealthMcpProperties {
         private double researchMinVectorScore = 0.55;
         /** 关键词（BM25）原始得分低于该值的片段视为关键词没有命中。 */
         private double minBm25Score = 3.0;
+        /** 关键词原始得分达到该值的片段视为强命中，不受向量相似度阈值限制。 */
+        private double strongBm25Score = 10.0;
         /** 文档向量缓存，重启后不必重新调用嵌入接口。 */
         private String vectorCache = "./data/runtime/kb-vectors.json";
 
@@ -86,6 +88,14 @@ public class WealthMcpProperties {
 
         public void setMinBm25Score(double minBm25Score) {
             this.minBm25Score = minBm25Score;
+        }
+
+        public double getStrongBm25Score() {
+            return strongBm25Score;
+        }
+
+        public void setStrongBm25Score(double strongBm25Score) {
+            this.strongBm25Score = strongBm25Score;
         }
 
         public String getVectorCache() {
