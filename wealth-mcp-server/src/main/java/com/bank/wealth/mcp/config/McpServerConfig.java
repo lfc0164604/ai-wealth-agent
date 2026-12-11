@@ -65,14 +65,18 @@ public class McpServerConfig {
         WealthMcpProperties.Knowledge k = props.getKnowledge();
         WealthMcpProperties.Knowledge.Embedding e = k.getEmbedding();
         HybridIndex.Settings settings = null;
+        HybridIndex.Settings researchSettings = null;
         if (e.getApiKey() != null && !e.getApiKey().isBlank()) {
-            settings = new HybridIndex.Settings(
+            EmbeddingClient client =
                     new EmbeddingClient(e.getBaseUrl(), e.getApiKey(), e.getModel(), e.getDimensions(),
-                            (int) e.getTimeoutSeconds()),
-                    props.vectorCachePath(), e.getModel() + ":" + e.getDimensions(), k.getBm25Weight(),
-                    k.getVectorWeight(), k.getMinVectorScore());
+                            (int) e.getTimeoutSeconds());
+            settings = new HybridIndex.Settings(client, props.vectorCachePath(), e.getModel() + ":" + e.getDimensions(),
+                    k.getBm25Weight(), k.getVectorWeight(), k.getProductMinVectorScore(), k.getMinBm25Score());
+            researchSettings = new HybridIndex.Settings(client, props.vectorCachePath(),
+                    e.getModel() + ":" + e.getDimensions(), k.getBm25Weight(), k.getVectorWeight(),
+                    k.getResearchMinVectorScore(), k.getMinBm25Score());
         }
-        return new KnowledgeTools(repo, settings);
+        return new KnowledgeTools(repo, settings, researchSettings);
     }
 
     @Bean

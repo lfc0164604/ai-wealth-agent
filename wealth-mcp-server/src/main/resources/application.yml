@@ -35,7 +35,10 @@ wealth:
       # 关键词得分与向量相似度的加权权重
       bm25-weight: 0.5
       vector-weight: 0.5
-      # 向量相似度低于该值、且关键词没有命中的片段不返回
-      min-vector-score: 0.55
+      # 向量相似度低于该值的片段不返回（关键词命中的片段同样要过阈值）；两个知识库的相似度分布不同，分别配置
+      product-min-vector-score: 0.45
+      research-min-vector-score: 0.55
+      # 关键词（BM25）原始得分低于该值的片段视为关键词没有命中，去掉只靠“怎么”“什么”这类词命中的结果
+      min-bm25-score: 3.0
       # 文档向量缓存（首次启动调用嵌入接口生成，之后重启直接读取）
       vector-cache: ./data/runtime/kb-vectors.json

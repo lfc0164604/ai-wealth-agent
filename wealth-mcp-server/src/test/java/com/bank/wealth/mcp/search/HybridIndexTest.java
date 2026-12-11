@@ -55,7 +55,7 @@ class HybridIndexTest {
     }
 
     private static HybridIndex.Settings settings(KeywordEmbedder embedder, Path cache, String key) {
-        return new HybridIndex.Settings(embedder, cache, key, 0.5, 0.5, 0.35);
+        return new HybridIndex.Settings(embedder, cache, key, 0.5, 0.5, 0.35, 0);
     }
 
     @Test
@@ -82,6 +82,33 @@ class HybridIndexTest {
         assertEquals("a", r.hits().get(0).doc().id());
         assertEquals(0, r.hits().get(0).bm25());
         assertEquals(1.0, r.hits().get(0).vector(), 1e-6);
+    }
+
+    @Test
+    void vectorThresholdAlsoAppliesToKeywordHits() {
+        // “理财净值回撤”只靠关键词命中文档 c（相似度为 0），低于阈值后不返回
+        HybridIndex loose = new HybridIndex(docs(),
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v1.json"), "k", 0.5, 0.5, 0, 0));
+        assertEquals(List.of("c"), loose.search("贵金属 理财净值回撤", 5).hits().stream()
+                .filter(h -> h.doc().id().equals("c")).map(h -> h.doc().id()).toList());
+
+        HybridIndex strict = new HybridIndex(docs(),
+                new HybridIndex.Settings(new KeywordEmbedder(), tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 0));
+        assertTrue(strict.search("贵金属 理财净值回撤", 5).hits().stream().noneMatch(h -> h.doc().id().equals("c")));
+        assertEquals("a", strict.search("黄金价格", 5).hits().get(0).doc().id(), "相似度足够的关键词命中照常返回");
+    }
+
+    @Test
+    void keywordHitsBelowScoreFloorAreDropped() {
+        // 文档向量化全部失败，只做关键词检索：门槛为 0 时能查到，门槛很高时视为没有命中
+        KeywordEmbedder embedder = new KeywordEmbedder();
+        embedder.fail = true;
+        HybridIndex low = new HybridIndex(docs(),
+                new HybridIndex.Settings(embedder, tmp.resolve("v1.json"), "k", 0.5, 0.5, 0.5, 0));
+        HybridIndex high = new HybridIndex(docs(),
+                new HybridIndex.Settings(embedder, tmp.resolve("v2.json"), "k", 0.5, 0.5, 0.5, 100));
+        assertEquals("a", low.search("黄金价格", 5).hits().get(0).doc().id());
+        assertTrue(high.search("黄金价格", 5).hits().isEmpty());
     }
 
     @Test

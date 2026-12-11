@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -14,8 +15,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * 知识库混合检索：关键词（{@link BM25Index}）+ 向量相似度。
- * <p>同时配置了嵌入模型并且文档向量已建立时走混合检索；否则退回纯关键词检索，
- * 此时返回结果与混合检索之前的 {@link BM25Index#search} 完全一致。
+ * <p>同时配置了嵌入模型并且文档向量已建立时走混合检索；否则退回纯关键词检索
+ * （只受关键词得分门槛约束）。混合检索只返回向量相似度不低于阈值的片段：关键词命中的片段也要过阈值，
+ * 关键词没有命中但语义相近的片段同样可以返回。
  */
 public final class HybridIndex {
     private static final Logger log = LoggerFactory.getLogger(HybridIndex.class);
@@ -32,9 +34,14 @@ public final class HybridIndex {
     private volatile int vectorCount;
     private volatile long vectorDownUntil;
 
-    /** 检索设置。embedder 为 null 时只做关键词检索。 */
+    /**
+     * 检索设置。embedder 为 null 时只做关键词检索。
+     *
+     * @param minVectorScore 向量相似度低于该值的片段不返回，对关键词命中的片段同样生效
+     * @param minBm25Score 关键词原始得分低于该值的片段视为关键词没有命中
+     */
     public record Settings(Embedder embedder, Path cacheFile, String cacheKey, double bm25Weight,
-            double vectorWeight, double minVectorScore) {}
+            double vectorWeight, double minVectorScore, double minBm25Score) {}
 
     public record Hit(BM25Index.Doc doc, double score, double bm25, double vector) {}
 
@@ -107,14 +114,14 @@ public final class HybridIndex {
     }
 
     public Result search(String query, int topK) {
-        List<BM25Index.Hit> lexical = bm25.search(query, topK);
+        List<BM25Index.Hit> lexical = keyword(query, topK);
         float[][] q;
         if (vectorCount == 0 || topK <= 0 || (q = embedQuery(query)) == null) {
             return new Result(lexical.stream().map(h -> new Hit(h.doc(), h.score(), h.score(), 0)).toList(), "bm25");
         }
         // 两路各取更大的候选池，合并后再截取
         int pool = Math.max(topK * 4, 20);
-        lexical = bm25.search(query, pool);
+        lexical = keyword(query, pool);
         // [关键词得分, 向量相似度]
         Map<Integer, double[]> cands = new HashMap<>();
         for (BM25Index.Hit h : lexical) {
@@ -131,9 +138,17 @@ public final class HybridIndex {
                 for (int k = 0; k < qv.length; k++) {
                     cos += qv[k] * dv[k];
                 }
-                if (cos >= settings.minVectorScore()) {
-                    double[] c = cands.computeIfAbsent(i, k -> new double[2]);
+                double[] c = cands.get(i);
+                if (c != null) {
                     c[1] = cos;
+                } else if (cos >= settings.minVectorScore()) {
+                    cands.put(i, new double[] {0, cos});
+                }
+            }
+            // 相似度门槛对所有片段生效：关键词命中但与问题不相近的片段也不返回
+            for (Iterator<Map.Entry<Integer, double[]>> it = cands.entrySet().iterator(); it.hasNext();) {
+                if (it.next().getValue()[1] < settings.minVectorScore()) {
+                    it.remove();
                 }
             }
         }
@@ -155,6 +170,15 @@ public final class HybridIndex {
 
     public int vectorCount() {
         return vectorCount;
+    }
+
+    /** 关键词检索，低于得分门槛的结果视为没有命中。 */
+    private List<BM25Index.Hit> keyword(String query, int topK) {
+        List<BM25Index.Hit> hits = bm25.search(query, topK);
+        if (settings == null || settings.minBm25Score() <= 0) {
+            return hits;
+        }
+        return hits.stream().filter(h -> h.score() >= settings.minBm25Score()).toList();
     }
 
     /** 查询向量化失败时返回 null，本次检索退回关键词结果。 */

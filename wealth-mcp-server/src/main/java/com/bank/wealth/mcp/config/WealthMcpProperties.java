@@ -32,8 +32,11 @@ public class WealthMcpProperties {
         /** 关键词得分（按候选池最高分归一）与向量相似度的加权和；只在配置了嵌入模型时生效。 */
         private double bm25Weight = 0.5;
         private double vectorWeight = 0.5;
-        /** 向量相似度低于该值、且关键词没有命中的片段不返回，避免答非所问。 */
-        private double minVectorScore = 0.35;
+        /** 向量相似度低于该值的片段不返回（关键词命中的片段同样要过阈值）。两个知识库的相似度分布不同，分别配置。 */
+        private double productMinVectorScore = 0.45;
+        private double researchMinVectorScore = 0.55;
+        /** 关键词（BM25）原始得分低于该值的片段视为关键词没有命中。 */
+        private double minBm25Score = 3.0;
         /** 文档向量缓存，重启后不必重新调用嵌入接口。 */
         private String vectorCache = "./data/runtime/kb-vectors.json";
 
@@ -61,12 +64,28 @@ public class WealthMcpProperties {
             this.vectorWeight = vectorWeight;
         }
 
-        public double getMinVectorScore() {
-            return minVectorScore;
+        public double getProductMinVectorScore() {
+            return productMinVectorScore;
         }
 
-        public void setMinVectorScore(double minVectorScore) {
-            this.minVectorScore = minVectorScore;
+        public void setProductMinVectorScore(double productMinVectorScore) {
+            this.productMinVectorScore = productMinVectorScore;
+        }
+
+        public double getResearchMinVectorScore() {
+            return researchMinVectorScore;
+        }
+
+        public void setResearchMinVectorScore(double researchMinVectorScore) {
+            this.researchMinVectorScore = researchMinVectorScore;
+        }
+
+        public double getMinBm25Score() {
+            return minBm25Score;
+        }
+
+        public void setMinBm25Score(double minBm25Score) {
+            this.minBm25Score = minBm25Score;
         }
 
         public String getVectorCache() {

@@ -22,11 +22,17 @@ public final class KnowledgeTools {
 
     /** 不配置嵌入模型，只做关键词检索。 */
     public KnowledgeTools(MockDataRepository repo) {
-        this(repo, null);
+        this(repo, null, null);
     }
 
-    /** settings 为 null 时只做关键词检索，否则按设置做关键词 + 向量混合检索。 */
+    /** settings 为 null 时只做关键词检索，否则两个知识库按同一组设置做关键词 + 向量混合检索。 */
     public KnowledgeTools(MockDataRepository repo, HybridIndex.Settings settings) {
+        this(repo, settings, settings);
+    }
+
+    /** 产品知识库和投研知识库的检索设置可以不同（例如向量相似度阈值）；为 null 的知识库只做关键词检索。 */
+    public KnowledgeTools(MockDataRepository repo, HybridIndex.Settings productSettings,
+            HybridIndex.Settings researchSettings) {
         List<BM25Index.Doc> productDocs = new ArrayList<>();
         for (Product p : repo.products()) {
             if ("auto_derived".equals(p.profileSource)) {
@@ -51,7 +57,7 @@ public final class KnowledgeTools {
             productDocs.add(new BM25Index.Doc("prod-" + p.code, p.name, sb.toString(),
                     Map.of("product_code", p.code, "doc_type", "product_profile")));
         }
-        this.productIndex = new HybridIndex(productDocs, settings);
+        this.productIndex = new HybridIndex(productDocs, productSettings);
 
         List<BM25Index.Doc> researchDocs = new ArrayList<>();
         for (Customer.NewsArticle a : repo.news()) {
@@ -71,7 +77,7 @@ public final class KnowledgeTools {
                                 "published_at", r.publishedAt)));
             }
         }
-        this.researchIndex = new HybridIndex(researchDocs, settings);
+        this.researchIndex = new HybridIndex(researchDocs, researchSettings);
     }
 
     /** 元数据允许字段缺失（例如资讯没有原文链接），不能用不允许 null 的不可变 Map。 */
