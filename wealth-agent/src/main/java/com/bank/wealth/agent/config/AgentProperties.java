@@ -26,6 +26,12 @@ public class AgentProperties {
     private boolean routeJudge = true;
     /** 长对话中是否把超出保留范围的轮次整理成摘要；未配置模型时不生效。 */
     private boolean sessionSummary = true;
+    /** 接口密钥（请求头 X-API-Key）；留空时不校验接口密钥。 */
+    private String apiKey = "";
+    /** 每个客户端地址每分钟允许的请求数（/api 下的接口都计入）；0 表示不限流。 */
+    private int rateLimitPerMinute = 60;
+    /** 服务只经由可信网关对外提供时开启：按 X-Forwarded-For 里的客户端地址限流，而不是按网关地址。 */
+    private boolean rateLimitTrustForwardedFor = false;
     private Model model = new Model();
 
     /**
@@ -299,6 +305,30 @@ public class AgentProperties {
 
     public void setSessionSummary(boolean sessionSummary) {
         this.sessionSummary = sessionSummary;
+    }
+
+    public String getApiKey() {
+        return apiKey;
+    }
+
+    public void setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+    }
+
+    public int getRateLimitPerMinute() {
+        return rateLimitPerMinute;
+    }
+
+    public void setRateLimitPerMinute(int rateLimitPerMinute) {
+        this.rateLimitPerMinute = rateLimitPerMinute;
+    }
+
+    public boolean isRateLimitTrustForwardedFor() {
+        return rateLimitTrustForwardedFor;
+    }
+
+    public void setRateLimitTrustForwardedFor(boolean rateLimitTrustForwardedFor) {
+        this.rateLimitTrustForwardedFor = rateLimitTrustForwardedFor;
     }
 
     public Model getModel() {

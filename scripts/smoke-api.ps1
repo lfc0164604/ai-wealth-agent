@@ -5,12 +5,21 @@ $base = 'http://127.0.0.1:8082'
 $jsonType = 'application/json; charset=utf-8'
 $script:fail = 0
 
+# When the agent has an API key configured (WEALTH_AGENT_APIKEY, normally set in scripts\start.local.ps1),
+# every request carries it in the X-API-Key header.
+. "$PSScriptRoot\env.ps1"
+Import-WealthEnv
+function Add-ApiKey($req) {
+    if ($Env:WEALTH_AGENT_APIKEY) { $req.Headers.Add('X-API-Key', $Env:WEALTH_AGENT_APIKEY) }
+}
+
 function Check($name, $cond, $detail) {
     if ($cond) { "PASS  $name" } else { $script:fail++; "FAIL  $name  -> $detail" }
 }
 function Post($path, $obj) {
     $bytes = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $obj -Compress))
     $req = [System.Net.HttpWebRequest]::Create("$base$path")
+    Add-ApiKey $req
     $req.Method = 'POST'
     $req.ContentType = $jsonType
     $s = $req.GetRequestStream()
@@ -25,6 +34,7 @@ function Post($path, $obj) {
 }
 function Get($path) {
     $req = [System.Net.HttpWebRequest]::Create("$base$path")
+    Add-ApiKey $req
     $resp = $req.GetResponse()
     $reader = New-Object System.IO.StreamReader($resp.GetResponseStream(), [System.Text.Encoding]::UTF8)
     $text = $reader.ReadToEnd()

@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 
 `scripts\start.local.ps1` 里设置的环境变量会覆盖 `application.yml` 中的同名配置（服务由 Spring 读取，评测程序和单元测试读取同一组变量），所以修改模型名、密钥等参数后重启即可生效，不需要重新打包。该文件含模型密钥，已在 `.gitignore` 中排除，不会提交；`start.local.example.ps1` 是不含密钥的模板。没有设置的环境变量继续使用 `application.yml` 中的值，因此在 IDEA 中直接启动服务的方式不受影响。
 
-可用环境变量：`WEALTH_AGENT_MODE`、`WEALTH_AGENT_MODEL_BASEURL`、`WEALTH_AGENT_MODEL_NAME`、`WEALTH_AGENT_MODEL_APIKEY`、`WEALTH_AGENT_ROUTEJUDGE`、`WEALTH_AGENT_MCPURL`；MCP 服务的嵌入模型密钥 `WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY`（见“知识库”一节）。
+可用环境变量：`WEALTH_AGENT_MODE`、`WEALTH_AGENT_MODEL_BASEURL`、`WEALTH_AGENT_MODEL_NAME`、`WEALTH_AGENT_MODEL_APIKEY`、`WEALTH_AGENT_ROUTEJUDGE`、`WEALTH_AGENT_MCPURL`、`WEALTH_AGENT_APIKEY`、`WEALTH_AGENT_RATELIMITPERMINUTE`；MCP 服务的嵌入模型密钥 `WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY`（见“知识库”一节）。
 
 **路径规则**：配置中的路径均为相对路径（`./data`、`./skills`、`./data/runtime/xxx.db`），先按启动时的工作目录解析；若工作目录是模块目录（IDEA、Maven 的默认行为），而路径的第一级目录只存在于工程根目录下，则自动改按工程根目录解析。产品词典为空时服务直接启动失败，不会带着空数据对外服务。
 
@@ -74,6 +74,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 | `wealth.agent.model.rate-limit-min-wait-seconds` / `rate-limit-max-wait-seconds` | 每次重试前的等待时间范围（秒），默认 `30` / `60`，每次在范围内取随机值 |
 | `wealth.agent.route-judge` | 规则把握不准时是否交给大模型判断意图，默认 `true`；未配置模型时不生效 |
 | `wealth.agent.session-summary` | 长对话中是否把超出最近 6 轮的问答整理成摘要，默认 `true`；未配置模型时不生效 |
+| `wealth.agent.api-key` | 接口密钥（请求头 `X-API-Key`），默认空，即不校验；不要把密钥写进仓库里的配置文件，用环境变量 `WEALTH_AGENT_APIKEY` 传入 |
+| `wealth.agent.rate-limit-per-minute` | 每个客户端地址每分钟允许的请求数，默认 `60`；`0` 表示不限流 |
+| `wealth.agent.rate-limit-trust-forwarded-for` | 默认 `false`。服务只经由可信网关对外提供时设为 `true`，按 `X-Forwarded-For` 里的客户端地址限流 |
 
 MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：`wealth.mcp.data-dir`（默认 `./data`）、`wealth.mcp.audit-db`（默认 `./data/runtime/mcp-audit.db`），知识库检索的配置见“知识库”一节。
 
@@ -92,6 +95,13 @@ MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：
 | GET | `/api/healthz` | 健康检查及当前通道 |
 
 请求体：`{"sessionId":"u-001","question":"XX基金的费率是多少"}`。响应中的 `trace_id` 可用于回放调用链。
+
+**接口鉴权与限流**（在进入问答流程之前执行，被拒绝的请求不消耗模型额度）：
+
+- 鉴权：设置了 `wealth.agent.api-key` 后，请求必须带请求头 `X-API-Key: <密钥>`，否则返回 401，响应体 `{"error":"UNAUTHORIZED","message":"缺少或错误的接口密钥"}`。密钥留空时不校验。
+- 限流：每个客户端地址每分钟最多 `rate-limit-per-minute` 个请求，超出返回 429，响应体 `{"error":"RATE_LIMITED","message":"请求过于频繁，请稍后再试"}`，并带 `Retry-After` 头（秒）。`/api` 下的接口都计入（包括流式问答），鉴权失败的请求也计入，因此猜测密钥的请求同样会被限流。
+- `/api/healthz` 和跨域预检请求（`OPTIONS`）不受鉴权和限流限制。
+- 默认按 TCP 连接的对端地址区分客户端。服务部署在网关后面时，所有请求的对端地址都是网关，需要开启 `rate-limit-trust-forwarded-for` 改按 `X-Forwarded-For` 计数；该请求头可以伪造，只在服务不能绕过网关被直接访问时开启。计数保存在内存里，服务重启后清空，多实例部署时各实例分别计数。
 
 ## 五、编排链路
 
@@ -170,7 +180,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-eval.ps1 -Label 
 ## 十、测试
 
 ```powershell
-mvn -B package        # 32 条单元测试（智能体 23 条、MCP 服务 9 条；MCP 的测试用模拟的嵌入接口，不调用真实模型）
+mvn -B package        # 42 条单元测试（智能体 33 条、MCP 服务 9 条；MCP 的测试用模拟的嵌入接口，不调用真实模型）
 # 大模型通道桩测试需要 MCP 服务在运行（地址取自 application.yml），未启动时自动跳过
 mvn -B test -pl wealth-agent '-Dtest=LlmChannelStubTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
@@ -192,7 +202,7 @@ npm run dev
 # 3. 浏览器打开 http://localhost:5173
 ```
 
-开发时页面运行在 5173 端口，`/api` 请求由 Vite 转发到智能体服务的 8082 端口。智能体服务允许本机地址跨域访问接口。
+开发时页面运行在 5173 端口，`/api` 请求由 Vite 转发到智能体服务的 8082 端口。智能体服务允许本机地址跨域访问接口。智能体服务设置了接口密钥时，启动 `npm run dev` 前先设置环境变量 `WEALTH_AGENT_APIKEY`（也可以只写在 `scripts\start.local.ps1` 里，Vite 启动时会读取），Vite 转发请求时自动带上，页面代码里不保存密钥。打包后的静态页面没有这层转发，密钥需要由现场网关注入。
 
 | 页面 | 地址 | 说明 |
 |---|---|---|
@@ -202,7 +212,7 @@ npm run dev
 | 观测核查台 | `#/console/sessions` | 每次问答的完整过程：意图候选得分、技能加载、工具调用时间线、模型调用、输出护栏 |
 | 意图与技能 | `#/console/config` | 当前意图矩阵（可展开识别规则）与技能清单 |
 
-对话页顶部的“当前服务客户”选择框会带上客户编号，投顾提问时不必再写客户编号。页面没有登录功能，当前默认可以查看全部测试客户的数据。
+对话页顶部的“当前服务客户”选择框会带上客户编号，投顾提问时不必再写客户编号。页面没有登录功能：接口密钥只控制能否调用接口，不区分调用方，当前默认可以查看全部测试客户的数据。
 
 ## 十二、已知限制
 
@@ -211,4 +221,4 @@ npm run dev
 - 大模型通道的“数字有据率”目前不准：它会把工具返回的产品代码、日期、费率也记为无依据数字，需要改造后才能用于衡量大模型回答。
 - 协作链一次要依次调用三个子智能体，在当前免费模型上单条耗时中位约 77 秒、95 分位约 100 秒。
 - 意图与红线识别以规则为主，规则把握不准时由大模型在意图清单中选定；红线始终按规则拦截。规则对未见过的说法泛化有限，详见评测报告的保留集结论。
-- 接口未包含鉴权与限流，接入现场网关时需补齐。
+- 接口鉴权是单一的接口密钥，不区分调用方身份，限流也只按客户端地址计数；按用户鉴权和限流需要接入现场网关后补齐。`/actuator` 端点（health、info、metrics）不在鉴权和限流范围内，对外部署时由网关屏蔽。

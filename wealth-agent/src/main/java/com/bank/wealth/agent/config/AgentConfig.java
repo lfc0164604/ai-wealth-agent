@@ -22,7 +22,8 @@ public class AgentConfig {
             public void addCorsMappings(org.springframework.web.servlet.config.annotation.CorsRegistry registry) {
                 registry.addMapping("/api/**")
                         .allowedOriginPatterns("http://localhost:[*]", "http://127.0.0.1:[*]")
-                        .allowedMethods("GET", "POST", "OPTIONS");
+                        .allowedMethods("GET", "POST", "OPTIONS")
+                        .allowedHeaders("Content-Type", "X-API-Key");
             }
         };
     }

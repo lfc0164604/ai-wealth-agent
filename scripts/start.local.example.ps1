@@ -15,6 +15,13 @@ $Env:WEALTH_AGENT_MODEL_APIKEY = ""
 # Let the model pick the intent when the rules are unsure (default true)
 # $Env:WEALTH_AGENT_ROUTEJUDGE = "true"
 
+# API access control for the agent (8082).
+# API key: requests must send it in the X-API-Key header. Empty (default) disables the check.
+# The dev page (npm run dev) reads this variable from here and attaches the key when proxying /api.
+# $Env:WEALTH_AGENT_APIKEY = ""
+# Requests allowed per client address per minute; 0 disables rate limiting (default 60).
+# $Env:WEALTH_AGENT_RATELIMITPERMINUTE = "60"
+
 # MCP server (default http://127.0.0.1:8081/mcp)
 # $Env:WEALTH_AGENT_MCPURL = "http://127.0.0.1:8081/mcp"
 
