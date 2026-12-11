@@ -36,6 +36,6 @@ foreach ($name in $wanted) {
     }
     Start-Process -FilePath $java -WorkingDirectory (Get-Location).Path `
         -ArgumentList "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-jar", $s.jar `
-        -RedirectStandardOutput $s.log -RedirectStandardError "$($s.log).err"
+        -RedirectStandardOutput $s.log -RedirectStandardError ($s.Log -replace '\.log$', '.err.log')
     "$name starting on port $($s.port), log: $($s.log)"
 }
