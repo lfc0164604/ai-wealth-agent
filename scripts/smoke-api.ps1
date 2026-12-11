@@ -1,4 +1,4 @@
-﻿# API smoke test: health, chat, multi-turn follow-up, red-line refusal, SSE stream, run trace lookup.
+﻿﻿# API smoke test: health, chat, multi-turn follow-up, red-line refusal, SSE stream, run trace lookup.
 # The agent (8082) and the MCP server (8081) must be running.
 Set-Location "$PSScriptRoot\.."
 $base = 'http://127.0.0.1:8082'
