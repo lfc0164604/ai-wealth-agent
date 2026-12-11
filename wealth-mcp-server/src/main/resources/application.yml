@@ -24,13 +24,13 @@ wealth:
     server-version: 1.0.0
     # 知识库检索（kb_search_*）：关键词 + 向量混合检索
     knowledge:
-      # 嵌入模型，智谱 OpenAI 兼容接口，程序在其后拼接 /embeddings。
+      # 嵌入模型，OpenAI 兼容接口，程序在其后拼接 /embeddings。仓库默认配置为硅基流动的 BAAI/bge-m3（已实测可用）。
       # 密钥留空时不启用向量检索，只做关键词检索；密钥通过环境变量 WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY 传入，不要写在这里
       embedding:
-        base-url: https://open.bigmodel.cn/api/paas/v4
+        base-url: https://api.siliconflow.cn/v1
         api-key: ""
-        model: embedding-3
-        dimensions: 1024
+        model: BAAI/bge-m3
+        dimensions: 0
         timeout-seconds: 30
       # 关键词得分与向量相似度的加权权重
       bm25-weight: 0.5

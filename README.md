@@ -80,7 +80,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 
 MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：`wealth.mcp.data-dir`（默认 `./data`）、`wealth.mcp.audit-db`（默认 `./data/runtime/mcp-audit.db`），知识库检索的配置见“知识库”一节。
 
-注意：`api-key` 只写在本地配置文件或 `scripts\start.local.ps1` 里，不要提交到 Git 仓库（这两个文件都已被排除在提交之外，仓库中的版本密钥为空）。
+注意：`api-key` 只写在本地配置文件或 `scripts\start.local.ps1` 里，不要提交到 Git 仓库。两个 `application.yml` 在本地带有 `skip-worktree` 标记（`git update-index --skip-worktree`），日常改动不会被 `git add` 收录；提交其中的其他配置改动时，先把密钥值清空再暂存，保证仓库中的版本密钥为空。
 
 ## 四、对外接口
 
@@ -142,8 +142,8 @@ MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：
 
 | 配置（`wealth.mcp.knowledge`） | 说明 |
 |---|---|
-| `embedding.base-url` | 嵌入接口基地址，默认智谱 `https://open.bigmodel.cn/api/paas/v4`，程序在其后拼接 `/embeddings`（OpenAI 兼容格式） |
-| `embedding.model` / `embedding.dimensions` | 嵌入模型与向量维度，默认 `embedding-3` / `1024` |
+| `embedding.base-url` | 嵌入接口基地址，默认硅基流动 `https://api.siliconflow.cn/v1`，程序在其后拼接 `/embeddings`（OpenAI 兼容格式） |
+| `embedding.model` / `embedding.dimensions` | 嵌入模型与向量维度，默认 `BAAI/bge-m3` / `0`。`0` 表示使用模型默认维度；bge-m3 不接受维度参数，须保持为 `0` |
 | `embedding.api-key` | 嵌入模型密钥。仓库中为空，**不要提交到 Git**，通过环境变量 `WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY` 传入 |
 | `bm25-weight` / `vector-weight` | 关键词得分与向量相似度的权重，默认各 `0.5` |
 | `min-vector-score` | 向量相似度低于该值（默认 `0.35`）、且关键词没有命中的片段不返回 |

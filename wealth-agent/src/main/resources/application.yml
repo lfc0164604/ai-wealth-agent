@@ -24,12 +24,20 @@ wealth:
     max-iters: 8
     history-turns: 3
     llm-timeout-seconds: 120
+    # 规则把握不准时（没有命中意图、最高分低于 3、前两名分差不超过 1）交给大模型判断意图；红线始终按规则拦截
+    route-judge: true
+    # 接口鉴权：请求头 X-API-Key 的值；留空（默认）时不校验。密钥不要写在这里，用环境变量 WEALTH_AGENT_APIKEY 传入
+    api-key: ""
+    # 接口限流：每个客户端地址每分钟允许的请求数，0 表示不限流
+    rate-limit-per-minute: 60
+    # 服务只经由可信网关对外提供时开启，按 X-Forwarded-For 里的客户端地址限流
+    rate-limit-trust-forwarded-for: false
     model:
       # OpenAI 兼容协议；基地址原样使用，程序在其后拼接 /chat/completions
-      base-url: https://api.kilo.ai/api/gateway/
-      # 填写后 mode=auto 即走大模型通道；密钥会随本文件提交到代码仓库
-      api-key:
-      name: kilo-auto/free
+      base-url: https://open.bigmodel.cn/api/paas/v4
+      # 填写后 mode=auto 即走大模型通道；密钥不要写在这里，用环境变量 WEALTH_AGENT_MODEL_APIKEY 传入
+      api-key: ""
+      name: GLM-5.3-Flash
       temperature: 0.1
       max-tokens: 2048
 
