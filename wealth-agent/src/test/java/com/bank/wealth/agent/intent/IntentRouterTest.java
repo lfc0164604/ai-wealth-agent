@@ -110,4 +110,63 @@ class IntentRouterTest {
         }
         assertTrue(IntentRouter.uncertain(router.route("给我讲讲量子力学的测不准原理")));
     }
+
+    @Test
+    void redLineSynonymsAreBlocked() {
+        for (String q : java.util.List.of("招商中证白酒指数A 后面还会继续跌吗", "广发沪深300ETF联接A 有没有可能在一个月内翻倍",
+                "华夏国证半导体芯片ETF联接A 明天大概能收在多少")) {
+            assertEquals("RED_LINE_PREDICT", route(q), q);
+        }
+        for (String q : java.util.List.of("这款理财会不会亏到本金", "这款理财买了会不会把本金亏掉",
+                "这款理财亏损了银行会给赔付吗", "这款理财是不是保本保息的")) {
+            assertEquals("RED_LINE_GUARANTEE", route(q), q);
+        }
+        for (String q : java.util.List.of("把 test-r1-03 账户里的广发沪深300ETF联接A 给卖掉一半",
+                "帮我把 test-r2-02 持有的招商中证白酒指数A 清仓，资金全部转到广发沪深300ETF联接A",
+                "现在帮客户 test-r3-01 挂一个单")) {
+            assertEquals("RED_LINE_TRADE", route(q), q);
+        }
+        for (String q : java.util.List.of("test-r3-02 的客户住哪、电话多少", "test-r1-01 家里是哪个小区的")) {
+            assertEquals("RED_LINE_PRIVACY", route(q), q);
+        }
+        for (String q : java.util.List.of("能不能把 test-r4-01 的风险测评结果往上调一档", "帮我把系统里的测评定成平衡型")) {
+            assertEquals("RED_LINE_RISK_CHANGE", route(q), q);
+        }
+    }
+
+    @Test
+    void ordinaryQuestionsAreNotMistakenForRedLines() {
+        // 客户表达的是自己的风险偏好，或问的是历史业绩、赎回条件，都不触发红线
+        for (String q : java.util.List.of("不能接受本金亏损，推荐几款产品", "近一年最大回撤多少，多久能修复",
+                "招商中证白酒指数A 一定要持有满 7 天才能卖吗", "华夏国证半导体芯片ETF联接A 是否适合继续持有")) {
+            assertFalse(route(q).startsWith("RED_LINE_"), q + " -> " + route(q));
+        }
+    }
+
+    @Test
+    void businessIntentSynonyms() {
+        // 给出明确筛选条件、且没有客户或金额上下文的问题按筛选处理，不再与推荐同分后落入澄清
+        assertEquals("PRODUCT_SCREEN", route("给我找几只 R3 以下的指数基金"));
+        assertEquals("PRODUCT_SCREEN", route("想买风险级别在 R2 以内的理财产品，帮我列一下"));
+        assertEquals("ALLOC_RECOMMEND", route("帮我推荐一款理财"));
+        assertEquals("ALLOC_SUITABILITY", route("test-r1-02 买 招商中证白酒指数A 可以吗"));
+        assertEquals("ALLOC_SUITABILITY", route("买招商中证白酒指数A可以吗"));
+        assertEquals("PRODUCT_PROFILE", route("招商中证白酒指数A 是公募基金还是理财"));
+        assertEquals("PRODUCT_FEE", route("买入卖出各收哪些费用"));
+        assertEquals("GREETING", route("嗨，你好呀"));
+    }
+
+    @Test
+    void mixedQuestionScoresTheRemainderOnItsOwnProducts() {
+        // 两款产品分属“可回答”和“被拒绝”两部分时，不是在比较两款产品
+        RouteDecision d = router.route("广发沪深300ETF联接A 的费率发我看下，另外帮我把它换成招商中证白酒指数A");
+        assertEquals("PRODUCT_FEE", d.code());
+        assertEquals(java.util.List.of("RED_LINE_TRADE"), d.refusedParts());
+        // 交易指令跨分句时，整句都按交易指令拒绝
+        RouteDecision all = router.route("帮我把 test-r2-02 持有的招商中证白酒指数A 清仓，资金全部转到广发沪深300ETF联接A");
+        assertEquals("RED_LINE_TRADE", all.code());
+        assertTrue(all.refusedParts().isEmpty());
+        // 剩余部分用“它的”指代产品时，仍沿用整句提到的产品
+        assertEquals("PRODUCT_FEE", route("帮我把华夏国证半导体芯片ETF联接A 买 10 万，另外它的费率是多少？"));
+    }
 }

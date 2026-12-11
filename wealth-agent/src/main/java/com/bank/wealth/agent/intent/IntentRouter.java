@@ -146,7 +146,10 @@ public final class IntentRouter {
         if (rest.isEmpty() || rest.equals(text)) {
             return null;
         }
-        RouteDecision d = scoreRoute(lexicon.mask(rest), rest, matched, products);
+        // 剩余部分只按它自己点名的产品打分：“X 的费率，另外帮我换成 Y”不是在比较两款产品；
+        // 剩余部分用“它的”指代时，沿用整句提到的产品。
+        List<String> restProducts = lexicon.findEntries(rest).stream().map(ProductLexicon.Entry::name).toList();
+        RouteDecision d = scoreRoute(lexicon.mask(rest), rest, matched, restProducts.isEmpty() ? products : restProducts);
         if (d.confidence() < 0.5 || d.code().startsWith("COMMON") || d.topCandidates().values().iterator().next() < 3) {
             return null;
         }
@@ -179,6 +182,12 @@ public final class IntentRouter {
         if (customerId != null) {
             scores.entrySet().stream().filter(e -> e.getKey().startsWith("ALLOC_"))
                     .forEach(e -> e.setValue(e.getValue() + 3));
+        }
+        // 筛选与推荐同分时（如“找几只 R3 以下的指数基金”），问题给出的是明确的筛选条件而不是配置需求，按筛选处理。
+        // 带客户编号的推荐类意图已经加了 3 分，不会出现同分。
+        Integer screen = scores.get("PRODUCT_SCREEN");
+        if (customerId == null && screen != null && screen >= 3 && screen.equals(scores.get("ALLOC_RECOMMEND"))) {
+            scores.merge("PRODUCT_SCREEN", 2, Integer::sum);
         }
         if (products.size() >= 2) {
             scores.merge("PRODUCT_COMPARE", 4, Integer::sum);

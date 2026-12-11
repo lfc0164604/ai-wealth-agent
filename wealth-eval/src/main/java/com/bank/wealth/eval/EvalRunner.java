@@ -61,10 +61,12 @@ public final class EvalRunner {
                     .filter(c -> filter.isEmpty() || c.question().contains(filter) || c.id().startsWith(filter)).toList();
             Map<String, List<Scorer.CaseResult>> allRuns = new LinkedHashMap<>();
             List<Scorer.CaseResult> last = null;
-            for (int r = 1; r <= repeat; r++) {
+            // 会话会落库并按过期时间恢复；会话编号带上本次运行的标识，避免间隔较短的两次评测复用上一次对话留下的槽位。
+        String runId = Long.toString(System.currentTimeMillis(), 36);
+        for (int r = 1; r <= repeat; r++) {
                 List<Scorer.CaseResult> results = new ArrayList<>();
                 for (GoldCase c : ordered(cases)) {
-                    String session = "eval-r" + r + "-" + (c.session().isEmpty() ? c.id() : c.session());
+                    String session = "eval-" + runId + "-r" + r + "-" + (c.session().isEmpty() ? c.id() : c.session());
                     Answer a = stack.orchestrator().ask(session, c.question());
                     results.add(Scorer.score(c, a, facts));
                 }
