@@ -1,7 +1,9 @@
 package com.bank.wealth.agent.expert;
 
 import com.bank.wealth.agent.config.AgentProperties;
+import com.bank.wealth.agent.guard.ComplianceGuard;
 import com.bank.wealth.agent.mcp.McpToolGateway;
+import com.bank.wealth.agent.rule.RuleConfig;
 import com.bank.wealth.agent.skill.SkillLibraries;
 import com.bank.wealth.agent.trace.TraceCollector;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -198,5 +200,10 @@ class LlmChannelStubTest {
                 && "SUCCESS".equals(c.state())), "未成功调用费率工具：" + diag);
         assertTrue(trace.modelCalls().size() >= 2, "模型调用次数不足：" + diag);
         assertEquals(out.text(), deltas.toString(), "流式增量拼接后应与最终回答一致");
+        // 工具返回由事件流登记为数字依据：回答里取自工具的费率不应被记为无依据数字
+        assertTrue(trace.evidence().contains("management"), "工具返回未登记为数字依据：" + diag);
+        ComplianceGuard guard = new ComplianceGuard(RuleConfig.compile(RuleConfig.loadCompliance()));
+        assertTrue(guard.ungroundedNumbers(out.text(), PRODUCT + "的管理费是多少？", trace.evidence()).isEmpty(),
+                "取自工具的费率被记为无依据数字：" + diag);
     }
 }

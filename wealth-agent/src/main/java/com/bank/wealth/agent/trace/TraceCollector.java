@@ -6,6 +6,7 @@ import io.agentscope.core.event.ModelCallStartEvent;
 import io.agentscope.core.event.TextBlockDeltaEvent;
 import io.agentscope.core.event.ToolCallStartEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
+import io.agentscope.core.event.ToolResultTextDeltaEvent;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -64,7 +65,7 @@ public final class TraceCollector {
         }
     }
 
-    /** 工具返回的原文，用于输出护栏判断回答中的数字是否有数据依据。 */
+    /** 工具返回的原文，用于输出护栏判断回答中的数字是否有数据依据。规则通道在调用工具时写入，大模型通道由事件流写入。 */
     public void addEvidence(String text) {
         if (text != null) {
             evidence.append(text).append('\n');
@@ -128,6 +129,12 @@ public final class TraceCollector {
                 }
             }
             case ModelCallStartEvent e -> modelStart.put(e.getReplyId(), elapsedMs());
+            case ToolResultTextDeltaEvent e -> {
+                // 技能正文只是作答规范，其中的示例数字不构成数据依据；其余工具返回的原文都作为依据
+                if (!SKILL_LOAD_TOOL.equals(e.getToolCallName())) {
+                    addEvidence(e.getDelta());
+                }
+            }
             case ModelCallEndEvent e -> {
                 long end = elapsedMs();
                 long start = modelStart.getOrDefault(e.getReplyId(), end);

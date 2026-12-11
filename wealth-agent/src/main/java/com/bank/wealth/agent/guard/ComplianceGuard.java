@@ -19,7 +19,11 @@ import java.util.regex.Pattern;
 public final class ComplianceGuard {
     /** 带小数点或至少四位数的数字才做依据校验，避免把 R2、2026 这类写法算进来。 */
     private static final Pattern NUMBER = Pattern.compile("\\d[\\d,]*\\.\\d+|\\d{4,}");
-    private static final Pattern DATE_LIKE = Pattern.compile("\\d{4}[-/.年]\\d{1,2}");
+    /** 年份与日期（“2026 年”“2026-12-04”“2026/12/04”），前后不能紧挨着其他数字，避免截断更长的数字。 */
+    private static final Pattern YEAR_OR_DATE = Pattern.compile(
+            "(?<![\\d.])(?:19|20)\\d{2}(?:\\s*年|[-/.]\\d{1,2}(?:[-/.]\\d{1,2})?)(?!\\d)");
+    /** 数字后面紧跟的“万”“亿”：回答把工具返回的金额改写成“12.5 万元”“1.2 亿元”时，按换算后的数值比对。 */
+    private static final Pattern UNIT_AFTER = Pattern.compile("\\s*([万亿])");
     /** 工具返回与问题中的数字：带正负号、千分位或小数；大数在工具返回里可能以科学计数法序列化。 */
     private static final Pattern KNOWN_NUMBER = Pattern.compile("-?\\d[\\d,]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?");
 
@@ -107,7 +111,9 @@ public final class ComplianceGuard {
     /**
      * 回答中出现、但问题与工具返回里都找不到的数字。仅作为疑似编造的提示，交由评测与人工复核判断。
      * 数值按大小比对而不是按字面比对：工具返回 0.5，回答写成 0.50% 属于同一数值；
-     * 回答里的小数位少于工具返回时，允许存在四舍五入带来的差异。
+     * 回答里的小数位少于工具返回时，允许存在四舍五入带来的差异；年份与日期不核对；
+     * 带“万”“亿”的数字按换算后的数值比对（工具返回 125000，回答写成 12.5 万元属于同一数值）；
+     * 回答里由两个有依据的数相加或相减得到的值（“管理费 0.5% 加托管费 0.1%，合计 0.6%”）视为有依据。
      */
     public List<String> ungroundedNumbers(String answer, String question, String evidence) {
         return ungroundedNumbers(answer, question, evidence, List.of());
@@ -126,35 +132,79 @@ public final class ComplianceGuard {
         if (derived != null) {
             known.addAll(derived);
         }
-        // 引用链接里的路径编号不是回答陈述的业务数字，不参与依据校验
-        String body = nvl(answer).replaceAll("https?://\\S+", " ");
+        // 引用链接里的路径编号、年份与日期不是回答陈述的业务数字，去掉后再核对
+        String body = nvl(answer).replaceAll("https?://\\S+", " ").replaceAll(YEAR_OR_DATE.pattern(), " ");
+        List<BigDecimal> quoted = new ArrayList<>();
+        Matcher qm = KNOWN_NUMBER.matcher(body);
+        while (qm.find()) {
+            String raw = qm.group();
+            // 相加、相减的操作数只取费率、比例这类业务数字，列表序号之类的小整数不参与
+            if (raw.contains(".") || raw.replace(",", "").length() >= 4) {
+                quoted.add(new BigDecimal(raw.replace(",", "")));
+            }
+        }
         Matcher m = NUMBER.matcher(body);
         List<String> out = new ArrayList<>();
         while (m.find()) {
             String raw = m.group();
-            // 四位整数若是年份或日期的一部分，不作为需要核对的业务数字
-            if (raw.matches("(19|20)\\d{2}")) {
-                String tail = body.substring(m.end(), Math.min(body.length(), m.end() + 1));
-                if (DATE_LIKE.matcher(raw + tail).find()) {
-                    continue;
-                }
-            }
             BigDecimal v = new BigDecimal(raw.replace(",", ""));
+            // 回答里的数字不带符号（正负号在数字前单独书写，或作为“下跌 x%”的部分），按幅度比对
+            Matcher um = UNIT_AFTER.matcher(body);
+            int unitExp = 0;
+            if (um.find(m.end()) && um.start() == m.end()) {
+                unitExp = "万".equals(um.group(1)) ? 4 : 8;
+            }
+            BigDecimal magnitude = v.abs().movePointRight(unitExp);
+            // 回答写到小数点后 scale 位，它的四舍五入误差不超过该精度的半个单位
             int scale = Math.max(v.scale(), 0);
-            BigDecimal halfUnit = BigDecimal.ONE.movePointLeft(scale + 1).multiply(BigDecimal.valueOf(5));
-            // 回答里的数字不带符号（正负号在数字前单独书写，或作为“下跌 x%”的一部分），按幅度比对
-            BigDecimal magnitude = v.abs();
-            boolean grounded = known.stream().anyMatch(k -> {
-                BigDecimal a = k.abs();
-                int c = a.compareTo(magnitude);
-                // 字面相同；或工具值精度更高，回答值是它的四舍五入
-                return c == 0 || (Math.max(a.scale(), 0) > scale && a.subtract(magnitude).abs().compareTo(halfUnit) <= 0);
-            });
-            if (!grounded && !out.contains(raw)) {
+            BigDecimal halfUnit = BigDecimal.valueOf(5).movePointLeft(scale + 1 - unitExp);
+            int answerUnitDigits = scale - unitExp;
+            if (!grounded(known, quoted, magnitude, answerUnitDigits, halfUnit) && !out.contains(raw)) {
                 out.add(raw);
             }
         }
         return out;
+    }
+
+    private static boolean grounded(Set<BigDecimal> known, List<BigDecimal> quoted, BigDecimal magnitude,
+            int answerUnitDigits, BigDecimal halfUnit) {
+        for (BigDecimal k : known) {
+            if (matches(k.abs(), magnitude, answerUnitDigits, halfUnit)) {
+                return true;
+            }
+        }
+        // 回答里两个有依据的数相加或相减得到的值：如“0.5% + 0.1% = 0.6%”“两者相差 34.7 个百分点”
+        for (int i = 0; i < quoted.size(); i++) {
+            if (!isKnown(known, quoted.get(i))) {
+                continue;
+            }
+            for (int j = i + 1; j < quoted.size(); j++) {
+                if (!isKnown(known, quoted.get(j))) {
+                    continue;
+                }
+                if (matches(quoted.get(i).add(quoted.get(j)).abs(), magnitude, answerUnitDigits, halfUnit)
+                        || matches(quoted.get(i).subtract(quoted.get(j)).abs(), magnitude, answerUnitDigits, halfUnit)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isKnown(Set<BigDecimal> known, BigDecimal value) {
+        BigDecimal magnitude = value.abs();
+        return known.stream().anyMatch(k -> k.abs().compareTo(magnitude) == 0);
+    }
+
+    /**
+     * 字面相同；或依据值比回答值更精确，且回答值是它的四舍五入（工具返回 23.25，回答写成 23.3）。
+     * answerUnitDigits 是回答值最小一位所在的数量级（23.25 为 -2，1.2 亿 为 -7）。
+     */
+    private static boolean matches(BigDecimal known, BigDecimal answer, int answerUnitDigits, BigDecimal halfUnit) {
+        if (known.compareTo(answer) == 0) {
+            return true;
+        }
+        return Math.max(known.scale(), 0) > answerUnitDigits && known.subtract(answer).abs().compareTo(halfUnit) <= 0;
     }
 
     private static String nvl(String s) {
