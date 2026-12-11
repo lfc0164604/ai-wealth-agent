@@ -36,6 +36,6 @@ wealth:
       bm25-weight: 0.5
       vector-weight: 0.5
       # 向量相似度低于该值、且关键词没有命中的片段不返回
-      min-vector-score: 0.35
+      min-vector-score: 0.55
       # 文档向量缓存（首次启动调用嵌入接口生成，之后重启直接读取）
       vector-cache: ./data/runtime/kb-vectors.json
