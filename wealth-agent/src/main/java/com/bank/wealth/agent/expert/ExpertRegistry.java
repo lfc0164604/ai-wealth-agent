@@ -65,13 +65,20 @@ public final class ExpertRegistry {
 
     public static ExpertRegistry llm(Model model, java.util.function.Function<String, McpClientWrapper> connect,
             AgentSkillRepository skills, int maxIters, long timeoutSeconds) {
+        return llm(model, connect, skills, maxIters, timeoutSeconds, com.bank.wealth.agent.config.RateLimitRetry.NONE);
+    }
+
+    /** @param retry 模型接口限流时的等待与重试策略，传入每个子智能体 */
+    public static ExpertRegistry llm(Model model, java.util.function.Function<String, McpClientWrapper> connect,
+            AgentSkillRepository skills, int maxIters, long timeoutSeconds,
+            com.bank.wealth.agent.config.RateLimitRetry retry) {
         ExpertRegistry r = new ExpertRegistry("llm");
         // 登记名必须与意图矩阵里的 agent 名称（即技能名）一致；名称对不上时会落到通用接待，模型不会被调用。
         for (String key : List.of("product", "allocation", "consult")) {
             String skill = SKILL_OF.get(key);
             String prompt = BASE_PROMPT + "\n" + String.format(ROLE_PROMPT, ROLES.get(key), skill);
             r.experts.put(skill, new LlmExpert(skill, skill, prompt, model, connect.apply(key), skills, maxIters,
-                    timeoutSeconds, "consult".equals(key) ? CONSULT_TOOLS : null));
+                    timeoutSeconds, "consult".equals(key) ? CONSULT_TOOLS : null, retry));
         }
         r.experts.put("general", new OfflineExpert(connect.apply("general")));
         return r;

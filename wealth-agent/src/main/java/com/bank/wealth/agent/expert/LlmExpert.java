@@ -1,5 +1,6 @@
 package com.bank.wealth.agent.expert;
 
+import com.bank.wealth.agent.config.RateLimitRetry;
 import com.bank.wealth.agent.trace.TraceCollector;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.RuntimeContext;
@@ -40,6 +41,12 @@ public final class LlmExpert implements Expert {
      */
     public LlmExpert(String name, String skillId, String sysPrompt, Model model, McpClientWrapper client,
             AgentSkillRepository skillRepo, int maxIters, long timeoutSeconds, java.util.Set<String> allowedTools) {
+        this(name, skillId, sysPrompt, model, client, skillRepo, maxIters, timeoutSeconds, allowedTools, RateLimitRetry.NONE);
+    }
+
+    public LlmExpert(String name, String skillId, String sysPrompt, Model model, McpClientWrapper client,
+            AgentSkillRepository skillRepo, int maxIters, long timeoutSeconds, java.util.Set<String> allowedTools,
+            RateLimitRetry retry) {
         this.name = name;
         this.skillId = skillId;
         this.timeoutSeconds = timeoutSeconds;
@@ -57,7 +64,16 @@ public final class LlmExpert implements Expert {
                 .maxIters(maxIters)
                 .skillRepository(skillRepo)
                 .skillFilter(SkillFilter.only(skillId))
+                // 智能体这一层自带一份重试次数（默认 2 次），优先级高于设在模型上的重试配置；这里显式设成同一套
+                .modelExecutionConfig(modelExecution(retry))
                 .build();
+    }
+
+    /** 智能体层面的模型调用配置：只限定重试次数与等待间隔，超时仍取模型上的配置。 */
+    public static ExecutionConfig modelExecution(RateLimitRetry retry) {
+        ExecutionConfig.Builder b = ExecutionConfig.builder().maxAttempts(retry.attempts());
+        retry.applyTo(b);
+        return b.build();
     }
 
     /** 只读工具白名单：MCP 连接上登记的工具（限定 allowedTools 时只放行其中的），加上框架自带的技能加载工具。 */
@@ -81,6 +97,20 @@ public final class LlmExpert implements Expert {
     /** OpenAI 兼容协议的模型接入，地址、密钥、模型名均来自配置。 */
     public static Model model(String baseUrl, String apiKey, String modelName, Double temperature, Integer maxTokens,
             long timeoutSeconds, int maxAttempts) {
+        return model(baseUrl, apiKey, modelName, temperature, maxTokens, timeoutSeconds, maxAttempts, RateLimitRetry.NONE);
+    }
+
+    /**
+     * @param retry 模型接口限流时的等待与重试策略。框架只在尚未输出任何内容时重试，避免同一段回答重复输出；
+     *              限流（429）、服务端错误（5xx）、超时和网络错误使用同一套重试，其余错误（如密钥无效）不重试。
+     *              单次模型调用的超时按“等待上限 × 重试次数”放宽。
+     */
+    public static Model model(String baseUrl, String apiKey, String modelName, Double temperature, Integer maxTokens,
+            long timeoutSeconds, int maxAttempts, RateLimitRetry retry) {
+        ExecutionConfig.Builder execution = ExecutionConfig.builder()
+                .timeout(Duration.ofSeconds(timeoutSeconds + retry.maxWaitSeconds()))
+                .maxAttempts(Math.max(maxAttempts, retry.attempts()));
+        retry.applyTo(execution);
         return OpenAIChatModel.builder()
                 .apiKey(apiKey)
                 .baseUrl(baseUrl)
@@ -89,10 +119,7 @@ public final class LlmExpert implements Expert {
                 .generateOptions(GenerateOptions.builder()
                         .temperature(temperature)
                         .maxTokens(maxTokens)
-                        .executionConfig(ExecutionConfig.builder()
-                                .timeout(Duration.ofSeconds(timeoutSeconds))
-                                .maxAttempts(maxAttempts)
-                                .build())
+                        .executionConfig(execution.build())
                         .build())
                 .build();
     }

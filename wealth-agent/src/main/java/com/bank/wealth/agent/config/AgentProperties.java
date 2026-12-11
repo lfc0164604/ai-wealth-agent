@@ -123,6 +123,10 @@ public class AgentProperties {
         private Integer maxTokens = 2048;
         private long timeoutSeconds = 60;
         private int maxAttempts = 2;
+        /** 模型接口限流（HTTP 429）时的重试次数，以及每次重试前等待时间的下限、上限（秒）。 */
+        private int rateLimitRetries = 3;
+        private long rateLimitMinWaitSeconds = 30;
+        private long rateLimitMaxWaitSeconds = 60;
 
         public String getBaseUrl() {
             return baseUrl;
@@ -178,6 +182,30 @@ public class AgentProperties {
 
         public void setMaxAttempts(int maxAttempts) {
             this.maxAttempts = maxAttempts;
+        }
+
+        public int getRateLimitRetries() {
+            return rateLimitRetries;
+        }
+
+        public void setRateLimitRetries(int rateLimitRetries) {
+            this.rateLimitRetries = rateLimitRetries;
+        }
+
+        public long getRateLimitMinWaitSeconds() {
+            return rateLimitMinWaitSeconds;
+        }
+
+        public void setRateLimitMinWaitSeconds(long rateLimitMinWaitSeconds) {
+            this.rateLimitMinWaitSeconds = rateLimitMinWaitSeconds;
+        }
+
+        public long getRateLimitMaxWaitSeconds() {
+            return rateLimitMaxWaitSeconds;
+        }
+
+        public void setRateLimitMaxWaitSeconds(long rateLimitMaxWaitSeconds) {
+            this.rateLimitMaxWaitSeconds = rateLimitMaxWaitSeconds;
         }
     }
 

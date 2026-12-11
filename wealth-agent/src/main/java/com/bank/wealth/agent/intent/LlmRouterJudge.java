@@ -1,5 +1,6 @@
 package com.bank.wealth.agent.intent;
 
+import com.bank.wealth.agent.config.RateLimitRetry;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
@@ -32,13 +33,20 @@ public final class LlmRouterJudge {
     private final String apiKey;
     private final String model;
     private final Duration timeout;
+    private final RateLimitRetry retry;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     public LlmRouterJudge(String baseUrl, String apiKey, String model, long timeoutSeconds) {
+        this(baseUrl, apiKey, model, timeoutSeconds, RateLimitRetry.NONE);
+    }
+
+    public LlmRouterJudge(String baseUrl, String apiKey, String model, long timeoutSeconds, RateLimitRetry retry) {
         this.endpoint = baseUrl.replaceAll("/+$", "") + "/chat/completions";
         this.apiKey = apiKey;
         this.model = model;
-        this.timeout = Duration.ofSeconds(Math.min(timeoutSeconds, 30));
+        // 单次请求的超时按限流等待时间放宽，否则等不到重试就先超时
+        this.timeout = Duration.ofSeconds(Math.min(timeoutSeconds, 30) + retry.maxWaitSeconds());
+        this.retry = retry;
     }
 
     /**
@@ -65,23 +73,49 @@ public final class LlmRouterJudge {
         // 模型可能先输出思考过程再给结论，上限留足，避免结论被截断
         body.put("max_tokens", 1024);
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(endpoint))
-                    .timeout(timeout)
-                    .header("Authorization", "Bearer " + apiKey)
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body), StandardCharsets.UTF_8))
-                    .build();
-            HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (resp.statusCode() != 200) {
-                log.warn("意图判断的模型调用失败，沿用规则结论：HTTP {}", resp.statusCode());
-                return Optional.empty();
+            int retryNo = 0;
+            while (true) {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(endpoint))
+                        .timeout(timeout)
+                        .header("Authorization", "Bearer " + apiKey)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body), StandardCharsets.UTF_8))
+                        .build();
+                HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (resp.statusCode() == 429) {
+                    // 被限流：等一段时间再试；重试次数用完则沿用规则的结论
+                    if (retryNo >= retry.retries()) {
+                        log.warn("意图判断的模型调用被限流，已重试 {} 次，沿用规则结论：HTTP 429 {}",
+                                retryNo, brief(resp.body()));
+                        return Optional.empty();
+                    }
+                    retryNo++;
+                    long wait = retry.waitMillis(retryNo);
+                    log.warn("意图判断的模型调用被限流（HTTP 429），{} 毫秒后进行第 {}/{} 次重试", wait, retryNo, retry.retries());
+                    Thread.sleep(wait);
+                    continue;
+                }
+                if (resp.statusCode() != 200) {
+                    log.warn("意图判断的模型调用失败，沿用规则结论：HTTP {} {}", resp.statusCode(), brief(resp.body()));
+                    return Optional.empty();
+                }
+                JsonNode content = MAPPER.readTree(resp.body()).path("choices").path(0).path("message").path("content");
+                Matcher m = CODE.matcher(content.asText(""));
+                return m.find() ? Optional.of(m.group()) : Optional.empty();
             }
-            JsonNode content = MAPPER.readTree(resp.body()).path("choices").path(0).path("message").path("content");
-            Matcher m = CODE.matcher(content.asText(""));
-            return m.find() ? Optional.of(m.group()) : Optional.empty();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("意图判断的模型调用在等待重试时被中断，沿用规则结论");
+            return Optional.empty();
         } catch (Exception e) {
             log.warn("意图判断的模型调用异常，沿用规则结论：{}", e.toString());
             return Optional.empty();
         }
+    }
+
+    /** 接口返回的错误信息只截取开头部分写日志。 */
+    private static String brief(String body) {
+        String one = body == null ? "" : body.replaceAll("\\s+", " ");
+        return one.length() > 200 ? one.substring(0, 200) + "..." : one;
     }
 }

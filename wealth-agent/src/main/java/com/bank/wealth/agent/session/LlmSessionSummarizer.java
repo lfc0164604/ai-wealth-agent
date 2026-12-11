@@ -1,5 +1,6 @@
 package com.bank.wealth.agent.session;
 
+import com.bank.wealth.agent.config.RateLimitRetry;
 import com.bank.wealth.agent.session.SessionState;
 import java.util.List;
 import java.util.Map;
@@ -30,13 +31,20 @@ public final class LlmSessionSummarizer {
     private final String apiKey;
     private final String model;
     private final Duration timeout;
+    private final RateLimitRetry retry;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     public LlmSessionSummarizer(String baseUrl, String apiKey, String model, long timeoutSeconds) {
+        this(baseUrl, apiKey, model, timeoutSeconds, RateLimitRetry.NONE);
+    }
+
+    public LlmSessionSummarizer(String baseUrl, String apiKey, String model, long timeoutSeconds, RateLimitRetry retry) {
         this.endpoint = baseUrl.replaceAll("/+$", "") + "/chat/completions";
         this.apiKey = apiKey;
         this.model = model;
-        this.timeout = Duration.ofSeconds(Math.min(timeoutSeconds, 30));
+        // 单次请求的超时按限流等待时间放宽，否则等不到重试就先超时
+        this.timeout = Duration.ofSeconds(Math.min(timeoutSeconds, 30) + retry.maxWaitSeconds());
+        this.retry = retry;
     }
 
     /** 返回新的摘要；调用失败、超时或模型没有给出内容时返回空。 */
@@ -55,23 +63,48 @@ public final class LlmSessionSummarizer {
         // 模型可能先输出思考过程再给结论，上限留足，避免结论被截断
         body.put("max_tokens", 2048);
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(endpoint))
-                    .timeout(timeout)
-                    .header("Authorization", "Bearer " + apiKey)
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body), StandardCharsets.UTF_8))
-                    .build();
-            HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (resp.statusCode() != 200) {
-                log.warn("对话摘要的模型调用失败，本轮不更新摘要：HTTP {}", resp.statusCode());
-                return Optional.empty();
+            int retryNo = 0;
+            while (true) {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(endpoint))
+                        .timeout(timeout)
+                        .header("Authorization", "Bearer " + apiKey)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body), StandardCharsets.UTF_8))
+                        .build();
+                HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (resp.statusCode() == 429) {
+                    // 被限流：等一段时间再试；重试次数用完则本轮不更新摘要，待摘要的轮次留到下一轮
+                    if (retryNo >= retry.retries()) {
+                        log.warn("对话摘要的模型调用被限流，已重试 {} 次，本轮不更新摘要：HTTP 429 {}", retryNo, brief(resp.body()));
+                        return Optional.empty();
+                    }
+                    retryNo++;
+                    long wait = retry.waitMillis(retryNo);
+                    log.warn("对话摘要的模型调用被限流（HTTP 429），{} 毫秒后进行第 {}/{} 次重试", wait, retryNo, retry.retries());
+                    Thread.sleep(wait);
+                    continue;
+                }
+                if (resp.statusCode() != 200) {
+                    log.warn("对话摘要的模型调用失败，本轮不更新摘要：HTTP {} {}", resp.statusCode(), brief(resp.body()));
+                    return Optional.empty();
+                }
+                String content = MAPPER.readTree(resp.body()).path("choices").path(0).path("message").path("content").asText("");
+                return content.isBlank() ? Optional.empty() : Optional.of(content.trim());
             }
-            String content = MAPPER.readTree(resp.body()).path("choices").path(0).path("message").path("content").asText("");
-            return content.isBlank() ? Optional.empty() : Optional.of(content.trim());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("对话摘要的模型调用在等待重试时被中断，本轮不更新摘要");
+            return Optional.empty();
         } catch (Exception e) {
             log.warn("对话摘要的模型调用异常，本轮不更新摘要：{}", e.toString());
             return Optional.empty();
         }
+    }
+
+    /** 接口返回的错误信息只截取开头部分写日志。 */
+    private static String brief(String body) {
+        String one = body == null ? "" : body.replaceAll("\\s+", " ");
+        return one.length() > 200 ? one.substring(0, 200) + "..." : one;
     }
 
     private static String cut(String s, int max) {

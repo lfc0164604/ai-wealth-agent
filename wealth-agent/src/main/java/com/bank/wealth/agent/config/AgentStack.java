@@ -49,10 +49,12 @@ public final class AgentStack implements AutoCloseable {
         this.mode = props.llmEnabled() ? "llm" : "offline";
         if ("llm".equals(mode)) {
             AgentProperties.Model m = props.getModel();
+            RateLimitRetry retry = RateLimitRetry.from(m);
             Model model = com.bank.wealth.agent.expert.LlmExpert.model(m.getBaseUrl(), m.getApiKey(), m.getName(),
-                    m.getTemperature(), m.getMaxTokens(), m.getTimeoutSeconds(), m.getMaxAttempts());
+                    m.getTemperature(), m.getMaxTokens(), m.getTimeoutSeconds(), m.getMaxAttempts(), retry);
+            // 整次回答的总时限按限流等待时间放宽
             this.experts = ExpertRegistry.llm(model, a -> gateway.connect(), skills, props.getMaxIters(),
-                    props.getLlmTimeoutSeconds());
+                    props.getLlmTimeoutSeconds() + retry.maxWaitSeconds(), retry);
         } else {
             this.experts = ExpertRegistry.offline(gateway.connect());
         }
@@ -61,13 +63,15 @@ public final class AgentStack implements AutoCloseable {
         LlmRouterJudge judge = null;
         if ("llm".equals(mode) && props.isRouteJudge()) {
             AgentProperties.Model m = props.getModel();
-            judge = new LlmRouterJudge(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds());
+            judge = new LlmRouterJudge(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds(),
+                    RateLimitRetry.from(m));
         }
         // 配置了模型时，长对话中超出保留范围的轮次由模型整理成摘要
         LlmSessionSummarizer summarizer = null;
         if ("llm".equals(mode) && props.isSessionSummary()) {
             AgentProperties.Model m = props.getModel();
-            summarizer = new LlmSessionSummarizer(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds());
+            summarizer = new LlmSessionSummarizer(m.getBaseUrl(), m.getApiKey(), m.getName(), m.getTimeoutSeconds(),
+                    RateLimitRetry.from(m));
         }
         // 会话状态与执行记录保存在同一个库，服务重启后恢复
         String jdbcUrl = "jdbc:sqlite:" + AgentProperties.resolve(props.getRecordDb());

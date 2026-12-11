@@ -70,6 +70,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 | `wealth.agent.model.base-url` | OpenAI 兼容接口基地址，原样使用，程序在其后拼接 `/chat/completions` |
 | `wealth.agent.model.api-key` | 模型密钥 |
 | `wealth.agent.model.name` | 模型名 |
+| `wealth.agent.model.rate-limit-retries` | 模型接口限流（HTTP 429）时的重试次数，默认 `3`；为 `0` 时不重试 |
+| `wealth.agent.model.rate-limit-min-wait-seconds` / `rate-limit-max-wait-seconds` | 每次重试前的等待时间范围（秒），默认 `30` / `60`，每次在范围内取随机值 |
 | `wealth.agent.route-judge` | 规则把握不准时是否交给大模型判断意图，默认 `true`；未配置模型时不生效 |
 | `wealth.agent.session-summary` | 长对话中是否把超出最近 6 轮的问答整理成摘要，默认 `true`；未配置模型时不生效 |
 
