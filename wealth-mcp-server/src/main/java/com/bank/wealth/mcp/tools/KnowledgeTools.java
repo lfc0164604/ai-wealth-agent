@@ -7,6 +7,7 @@ import com.bank.wealth.mcp.data.Customer;
 import com.bank.wealth.mcp.data.MockDataRepository;
 import com.bank.wealth.mcp.data.Product;
 import com.bank.wealth.mcp.search.BM25Index;
+import com.bank.wealth.mcp.search.HybridIndex;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,11 +16,17 @@ import java.util.Map;
 /** 知识库检索：产品知识库（说明书 / 条款 / 策略要点）与投研知识库（资讯原文 + 研报）。 */
 public final class KnowledgeTools {
     private static final int CHUNK = 450;
-    private final BM25Index productIndex;
-    private final BM25Index researchIndex;
+    private final HybridIndex productIndex;
+    private final HybridIndex researchIndex;
     private final Map<String, Customer.ResearchReport> reportsById = new LinkedHashMap<>();
 
+    /** 不配置嵌入模型，只做关键词检索。 */
     public KnowledgeTools(MockDataRepository repo) {
+        this(repo, null);
+    }
+
+    /** settings 为 null 时只做关键词检索，否则按设置做关键词 + 向量混合检索。 */
+    public KnowledgeTools(MockDataRepository repo, HybridIndex.Settings settings) {
         List<BM25Index.Doc> productDocs = new ArrayList<>();
         for (Product p : repo.products()) {
             if ("auto_derived".equals(p.profileSource)) {
@@ -44,7 +51,7 @@ public final class KnowledgeTools {
             productDocs.add(new BM25Index.Doc("prod-" + p.code, p.name, sb.toString(),
                     Map.of("product_code", p.code, "doc_type", "product_profile")));
         }
-        this.productIndex = new BM25Index(productDocs);
+        this.productIndex = new HybridIndex(productDocs, settings);
 
         List<BM25Index.Doc> researchDocs = new ArrayList<>();
         for (Customer.NewsArticle a : repo.news()) {
@@ -64,7 +71,7 @@ public final class KnowledgeTools {
                                 "published_at", r.publishedAt)));
             }
         }
-        this.researchIndex = new BM25Index(researchDocs);
+        this.researchIndex = new HybridIndex(researchDocs, settings);
     }
 
     /** 元数据允许字段缺失（例如资讯没有原文链接），不能用不允许 null 的不可变 Map。 */
@@ -99,36 +106,49 @@ public final class KnowledgeTools {
 
     private Object searchProducts(Map<String, Object> args) throws ToolError {
         int topK = ToolSupport.intArg(args, "top_k", 5);
-        List<Map<String, Object>> hits = new ArrayList<>();
-        for (BM25Index.Hit h : productIndex.search(ToolSupport.required(args, "query"), topK)) {
-            hits.add(ToolSupport.obj("chunk_id", h.doc().id(), "title", h.doc().title(), "text", h.doc().text(),
-                    "score", Math.round(h.score() * 100d) / 100d, "meta", h.doc().meta()));
-        }
-        return ToolSupport.obj("query", ToolSupport.str(args, "query"), "hits", hits, "index", "product_kb",
-                "index_size", productIndex.size(), "data_source", "MOCK_TEST_DATASET");
+        HybridIndex.Result r = productIndex.search(ToolSupport.required(args, "query"), topK);
+        return ToolSupport.obj("query", ToolSupport.str(args, "query"), "hits", hits(r), "index", "product_kb",
+                "index_size", productIndex.size(), "retriever", r.retriever(), "data_source", "MOCK_TEST_DATASET");
     }
 
     private Object searchResearch(Map<String, Object> args) throws ToolError {
         int topK = ToolSupport.intArg(args, "top_k", 5);
         String start = ToolSupport.str(args, "start_date");
         String end = ToolSupport.str(args, "end_date");
+        // 多取候选，按发布时间过滤后再截取
+        HybridIndex.Result r = researchIndex.search(ToolSupport.required(args, "query"), Math.max(topK * 4, 20));
         List<Map<String, Object>> hits = new ArrayList<>();
-        for (BM25Index.Hit h : researchIndex.search(ToolSupport.required(args, "query"), Math.max(topK * 4, 20))) {
+        for (HybridIndex.Hit h : r.hits()) {
             String published = String.valueOf(h.doc().meta().get("published_at"));
-            if (start != null && published.compareTo(start) < 0) {
+            if (start != null && !start.isEmpty() && published.compareTo(start) < 0) {
                 continue;
             }
-            if (end != null && published.compareTo(end + "z") > 0) {
+            if (end != null && !end.isEmpty() && published.compareTo(end + "z") > 0) {
                 continue;
             }
-            hits.add(ToolSupport.obj("chunk_id", h.doc().id(), "title", h.doc().title(), "text", h.doc().text(),
-                    "score", Math.round(h.score() * 100d) / 100d, "meta", h.doc().meta()));
+            hits.add(hit(h, r.retriever()));
             if (hits.size() >= topK) {
                 break;
             }
         }
         return ToolSupport.obj("query", ToolSupport.str(args, "query"), "hits", hits, "index", "research_kb",
-                "index_size", researchIndex.size(), "data_source", "MOCK_TEST_DATASET");
+                "index_size", researchIndex.size(), "retriever", r.retriever(), "data_source", "MOCK_TEST_DATASET");
+    }
+
+    private static List<Map<String, Object>> hits(HybridIndex.Result r) {
+        List<Map<String, Object>> hits = new ArrayList<>();
+        for (HybridIndex.Hit h : r.hits()) {
+            hits.add(hit(h, r.retriever()));
+        }
+        return hits;
+    }
+
+    /** 混合检索的得分在 0～1 之间，保留四位小数；关键词得分保持原值。 */
+    private static Map<String, Object> hit(HybridIndex.Hit h, String retriever) {
+        double score = "hybrid".equals(retriever) ? Math.round(h.score() * 10000d) / 10000d
+                : Math.round(h.score() * 100d) / 100d;
+        return ToolSupport.obj("chunk_id", h.doc().id(), "title", h.doc().title(), "text", h.doc().text(),
+                "score", score, "meta", h.doc().meta());
     }
 
     private Object report(Map<String, Object> args) throws ToolError {

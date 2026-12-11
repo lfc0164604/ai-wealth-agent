@@ -6,6 +6,8 @@ target/
 *.db
 *.db-wal
 *.db-shm
+# 知识库文档向量缓存（运行期生成），不提交
+data/runtime/
 
 # IDE
 .idea/

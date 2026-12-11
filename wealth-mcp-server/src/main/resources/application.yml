@@ -22,3 +22,20 @@ wealth:
     audit-db: ./data/runtime/mcp-audit.db
     server-name: wealth-mcp
     server-version: 1.0.0
+    # 知识库检索（kb_search_*）：关键词 + 向量混合检索
+    knowledge:
+      # 嵌入模型，智谱 OpenAI 兼容接口，程序在其后拼接 /embeddings。
+      # 密钥留空时不启用向量检索，只做关键词检索；密钥通过环境变量 WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY 传入，不要写在这里
+      embedding:
+        base-url: https://open.bigmodel.cn/api/paas/v4
+        api-key: ""
+        model: embedding-3
+        dimensions: 1024
+        timeout-seconds: 30
+      # 关键词得分与向量相似度的加权权重
+      bm25-weight: 0.5
+      vector-weight: 0.5
+      # 向量相似度低于该值、且关键词没有命中的片段不返回
+      min-vector-score: 0.35
+      # 文档向量缓存（首次启动调用嵌入接口生成，之后重启直接读取）
+      vector-cache: ./data/runtime/kb-vectors.json

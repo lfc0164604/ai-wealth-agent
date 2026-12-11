@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 轻量中文检索：字符二元切分 + BM25。生产环境可替换为向量库 + 关键词混合检索，接口（{@link BM25Index#search}）不变。
+ * 轻量中文检索：字符二元切分 + BM25。知识库默认由 {@link HybridIndex} 叠加向量检索后调用，未配置嵌入模型时单独使用。
  */
 public final class BM25Index {
     public record Doc(String id, String title, String text, Map<String, Object> meta) {}

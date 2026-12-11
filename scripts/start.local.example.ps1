@@ -17,3 +17,9 @@ $Env:WEALTH_AGENT_MODEL_APIKEY = ""
 
 # MCP server (default http://127.0.0.1:8081/mcp)
 # $Env:WEALTH_AGENT_MCPURL = "http://127.0.0.1:8081/mcp"
+
+# Embedding model for knowledge retrieval on the MCP server (Zhipu /embeddings endpoint).
+# Without a key, kb_search_* use keyword search only. Environment variables for the MCP server
+# follow the same rule: WEALTH_MCP_ + config path with dashes removed.
+# $Env:WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY = ""
+# $Env:WEALTH_MCP_KNOWLEDGE_EMBEDDING_MODEL = "embedding-3"

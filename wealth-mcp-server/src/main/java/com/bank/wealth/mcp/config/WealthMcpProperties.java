@@ -12,6 +12,7 @@ public class WealthMcpProperties {
     private String auditDb = "./data/runtime/mcp-audit.db";
     private String serverName = "wealth-mcp";
     private String serverVersion = "1.0.0";
+    private Knowledge knowledge = new Knowledge();
 
     public Path dataPath() {
         return resolve(dataDir);
@@ -19,6 +20,112 @@ public class WealthMcpProperties {
 
     public Path auditDbPath() {
         return resolve(auditDb);
+    }
+
+    public Path vectorCachePath() {
+        return resolve(knowledge.vectorCache);
+    }
+
+    /** 知识库检索参数：关键词 + 向量混合检索。 */
+    public static class Knowledge {
+        private Embedding embedding = new Embedding();
+        /** 关键词得分（按候选池最高分归一）与向量相似度的加权和；只在配置了嵌入模型时生效。 */
+        private double bm25Weight = 0.5;
+        private double vectorWeight = 0.5;
+        /** 向量相似度低于该值、且关键词没有命中的片段不返回，避免答非所问。 */
+        private double minVectorScore = 0.35;
+        /** 文档向量缓存，重启后不必重新调用嵌入接口。 */
+        private String vectorCache = "./data/runtime/kb-vectors.json";
+
+        public Embedding getEmbedding() {
+            return embedding;
+        }
+
+        public void setEmbedding(Embedding embedding) {
+            this.embedding = embedding;
+        }
+
+        public double getBm25Weight() {
+            return bm25Weight;
+        }
+
+        public void setBm25Weight(double bm25Weight) {
+            this.bm25Weight = bm25Weight;
+        }
+
+        public double getVectorWeight() {
+            return vectorWeight;
+        }
+
+        public void setVectorWeight(double vectorWeight) {
+            this.vectorWeight = vectorWeight;
+        }
+
+        public double getMinVectorScore() {
+            return minVectorScore;
+        }
+
+        public void setMinVectorScore(double minVectorScore) {
+            this.minVectorScore = minVectorScore;
+        }
+
+        public String getVectorCache() {
+            return vectorCache;
+        }
+
+        public void setVectorCache(String vectorCache) {
+            this.vectorCache = vectorCache;
+        }
+
+        /** 嵌入模型（OpenAI 兼容的 /embeddings 接口）。未填写密钥时不启用向量检索。 */
+        public static class Embedding {
+            private String baseUrl = "https://open.bigmodel.cn/api/paas/v4";
+            private String apiKey = "";
+            private String model = "embedding-3";
+            /** 向量维度，为 0 时使用模型默认维度。 */
+            private int dimensions = 1024;
+            private long timeoutSeconds = 30;
+
+            public String getBaseUrl() {
+                return baseUrl;
+            }
+
+            public void setBaseUrl(String baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+
+            public String getApiKey() {
+                return apiKey;
+            }
+
+            public void setApiKey(String apiKey) {
+                this.apiKey = apiKey;
+            }
+
+            public String getModel() {
+                return model;
+            }
+
+            public void setModel(String model) {
+                this.model = model;
+            }
+
+            public int getDimensions() {
+                return dimensions;
+            }
+
+            public void setDimensions(int dimensions) {
+                this.dimensions = dimensions;
+            }
+
+            public long getTimeoutSeconds() {
+                return timeoutSeconds;
+            }
+
+            public void setTimeoutSeconds(long timeoutSeconds) {
+                this.timeoutSeconds = timeoutSeconds;
+            }
+        }
     }
 
     /**
@@ -73,5 +180,13 @@ public class WealthMcpProperties {
 
     public void setServerVersion(String serverVersion) {
         this.serverVersion = serverVersion;
+    }
+
+    public Knowledge getKnowledge() {
+        return knowledge;
+    }
+
+    public void setKnowledge(Knowledge knowledge) {
+        this.knowledge = knowledge;
     }
 }

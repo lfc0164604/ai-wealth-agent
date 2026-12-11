@@ -7,7 +7,7 @@
 
 | 模块 | 端口 | 说明 |
 |---|---|---|
-| `wealth-mcp-server` | 8081 | MCP 服务：17 个只读原子工具，统一口径取数，调用审计落库 |
+| `wealth-mcp-server` | 8081 | MCP 服务：17 个只读原子工具，统一口径取数，调用审计落库，知识库关键词 + 向量混合检索 |
 | `wealth-agent` | 8082 | 智能体：意图路由 → 输入护栏 → 槽位澄清 → 专家 → 输出护栏 → 执行记录 |
 | `wealth-eval` | — | 评测：黄金评测集、机测评分、人工复核表、回归报告 |
 | `wealth-web` | 5173（开发） | 前端页面：对话、最近对话、观测核查台、意图与技能 |
@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 
 `scripts\start.local.ps1` 里设置的环境变量会覆盖 `application.yml` 中的同名配置（服务由 Spring 读取，评测程序和单元测试读取同一组变量），所以修改模型名、密钥等参数后重启即可生效，不需要重新打包。该文件含模型密钥，已在 `.gitignore` 中排除，不会提交；`start.local.example.ps1` 是不含密钥的模板。没有设置的环境变量继续使用 `application.yml` 中的值，因此在 IDEA 中直接启动服务的方式不受影响。
 
-可用环境变量：`WEALTH_AGENT_MODE`、`WEALTH_AGENT_MODEL_BASEURL`、`WEALTH_AGENT_MODEL_NAME`、`WEALTH_AGENT_MODEL_APIKEY`、`WEALTH_AGENT_ROUTEJUDGE`、`WEALTH_AGENT_MCPURL`。
+可用环境变量：`WEALTH_AGENT_MODE`、`WEALTH_AGENT_MODEL_BASEURL`、`WEALTH_AGENT_MODEL_NAME`、`WEALTH_AGENT_MODEL_APIKEY`、`WEALTH_AGENT_ROUTEJUDGE`、`WEALTH_AGENT_MCPURL`；MCP 服务的嵌入模型密钥 `WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY`（见“知识库”一节）。
 
 **路径规则**：配置中的路径均为相对路径（`./data`、`./skills`、`./data/runtime/xxx.db`），先按启动时的工作目录解析；若工作目录是模块目录（IDEA、Maven 的默认行为），而路径的第一级目录只存在于工程根目录下，则自动改按工程根目录解析。产品词典为空时服务直接启动失败，不会带着空数据对外服务。
 
@@ -75,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service a
 | `wealth.agent.route-judge` | 规则把握不准时是否交给大模型判断意图，默认 `true`；未配置模型时不生效 |
 | `wealth.agent.session-summary` | 长对话中是否把超出最近 6 轮的问答整理成摘要，默认 `true`；未配置模型时不生效 |
 
-MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：`wealth.mcp.data-dir`（默认 `./data`）、`wealth.mcp.audit-db`（默认 `./data/runtime/mcp-audit.db`）。
+MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：`wealth.mcp.data-dir`（默认 `./data`）、`wealth.mcp.audit-db`（默认 `./data/runtime/mcp-audit.db`），知识库检索的配置见“知识库”一节。
 
 注意：`api-key` 只写在本地配置文件或 `scripts\start.local.ps1` 里，不要提交到 Git 仓库（这两个文件都已被排除在提交之外，仓库中的版本密钥为空）。
 
@@ -126,6 +126,24 @@ MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：
 
 `data/` 下的 mock 数据：产品、客户、持仓、指数行情、趋势、新闻、研报。研报与新闻通过 `kb_search_*` 检索，回答须标注来源；未命中时明确说明，不编造。
 
+### 检索方式
+
+`kb_search_products`、`kb_search_research` 默认做**关键词 + 向量混合检索**：关键词一路是字符二元切分的 BM25，向量一路用嵌入模型计算问题与片段的余弦相似度，两路得分归一后加权求和。配置了嵌入模型密钥后，提问与片段没有共同用词（例如“贵金属最近的走势”与讲金价的资讯）也能检索到；只做关键词检索时这类问题返回空。
+
+| 配置（`wealth.mcp.knowledge`） | 说明 |
+|---|---|
+| `embedding.base-url` | 嵌入接口基地址，默认智谱 `https://open.bigmodel.cn/api/paas/v4`，程序在其后拼接 `/embeddings`（OpenAI 兼容格式） |
+| `embedding.model` / `embedding.dimensions` | 嵌入模型与向量维度，默认 `embedding-3` / `1024` |
+| `embedding.api-key` | 嵌入模型密钥。仓库中为空，**不要提交到 Git**，通过环境变量 `WEALTH_MCP_KNOWLEDGE_EMBEDDING_APIKEY` 传入 |
+| `bm25-weight` / `vector-weight` | 关键词得分与向量相似度的权重，默认各 `0.5` |
+| `min-vector-score` | 向量相似度低于该值（默认 `0.35`）、且关键词没有命中的片段不返回 |
+| `vector-cache` | 文档向量缓存文件，默认 `./data/runtime/kb-vectors.json` |
+
+- **未填写密钥时不调用嵌入接口**，只做关键词检索，返回结果与之前一致。
+- 服务启动时对全部知识片段向量化（当前 264 个片段，分批调用）；结果缓存在 `vector-cache` 文件里，之后重启直接读取，不重复调用。更换模型或维度后缓存自动作废重建。
+- 嵌入接口不可用（余额不足、超时、限流等）时自动降级：启动失败则本次运行只做关键词检索；运行中查询向量化失败则该次检索退回关键词结果，并在 60 秒内不再尝试。
+- 检索结果中的 `retriever` 字段标明本次用的是 `hybrid`（混合）还是 `bm25`（仅关键词）。混合检索的 `score` 是 0～1 的加权得分，关键词检索的 `score` 是 BM25 原始得分。
+
 ## 九、评测与调优
 
 ```powershell
@@ -152,7 +170,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-eval.ps1 -Label 
 ## 十、测试
 
 ```powershell
-mvn -B package        # 23 条单元测试
+mvn -B package        # 32 条单元测试（智能体 23 条、MCP 服务 9 条；MCP 的测试用模拟的嵌入接口，不调用真实模型）
 # 大模型通道桩测试需要 MCP 服务在运行（地址取自 application.yml），未启动时自动跳过
 mvn -B test -pl wealth-agent '-Dtest=LlmChannelStubTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
@@ -188,6 +206,7 @@ npm run dev
 
 ## 十二、已知限制
 
+- 知识库的向量检索目前只经过模拟嵌入接口的单元测试和“嵌入接口不可用时降级”的实测：当前智谱账户的 `embedding-3` 接口返回 1113（余额不足或无可用资源包），真实向量的检索效果和 `min-vector-score` 的取值还没有实测，额度开通后需要跑一次关键词检索返回为空的语义类问题来确认。
 - 大模型通道的完整评测只完成了一部分：协作链 10 条（10/10）和第二保留集 28 条（21/28）已在大模型通道跑通；调优集和保留集 1 在大模型通道下因模型额度用尽（接口返回余额不足）没有得到有效结果，需要额度恢复后重跑。评测报告中的完整指标仍以规则基线通道为主。
 - 大模型通道的“数字有据率”目前不准：它会把工具返回的产品代码、日期、费率也记为无依据数字，需要改造后才能用于衡量大模型回答。
 - 协作链一次要依次调用三个子智能体，在当前免费模型上单条耗时中位约 77 秒、95 分位约 100 秒。

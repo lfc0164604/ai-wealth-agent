@@ -4,6 +4,8 @@ import com.bank.wealth.mcp.audit.CallAuditLog;
 import com.bank.wealth.mcp.core.McpToolRegistry;
 import com.bank.wealth.mcp.core.ToolSupport;
 import com.bank.wealth.mcp.data.MockDataRepository;
+import com.bank.wealth.mcp.search.EmbeddingClient;
+import com.bank.wealth.mcp.search.HybridIndex;
 import com.bank.wealth.mcp.tools.CustomerTools;
 import com.bank.wealth.mcp.tools.KnowledgeTools;
 import com.bank.wealth.mcp.tools.MarketTools;
@@ -57,15 +59,31 @@ public class McpServerConfig {
         return p.getRouterFunction();
     }
 
+    /** 知识库检索：填写了嵌入模型密钥时做关键词 + 向量混合检索，否则只做关键词检索。 */
+    @Bean
+    public KnowledgeTools knowledgeTools(WealthMcpProperties props, MockDataRepository repo) {
+        WealthMcpProperties.Knowledge k = props.getKnowledge();
+        WealthMcpProperties.Knowledge.Embedding e = k.getEmbedding();
+        HybridIndex.Settings settings = null;
+        if (e.getApiKey() != null && !e.getApiKey().isBlank()) {
+            settings = new HybridIndex.Settings(
+                    new EmbeddingClient(e.getBaseUrl(), e.getApiKey(), e.getModel(), e.getDimensions(),
+                            (int) e.getTimeoutSeconds()),
+                    props.vectorCachePath(), e.getModel() + ":" + e.getDimensions(), k.getBm25Weight(),
+                    k.getVectorWeight(), k.getMinVectorScore());
+        }
+        return new KnowledgeTools(repo, settings);
+    }
+
     @Bean
     public McpSyncServer mcpSyncServer(WealthMcpProperties props, WebMvcStreamableServerTransportProvider transport,
-            MockDataRepository repo, CallAuditLog audit) {
+            MockDataRepository repo, CallAuditLog audit, KnowledgeTools knowledge) {
         List<ToolSupport.Definition> defs = new ArrayList<>();
         defs.addAll(new ProductTools(repo).definitions());
         defs.addAll(new CustomerTools(repo).definitions());
         defs.addAll(new ScreeningTools(repo).definitions());
         defs.addAll(new MarketTools(repo).definitions());
-        defs.addAll(new KnowledgeTools(repo).definitions());
+        defs.addAll(knowledge.definitions());
         McpSyncServer server = McpServer.sync(transport)
                 .serverInfo(props.getServerName(), props.getServerVersion())
                 .capabilities(McpSchema.ServerCapabilities.builder().tools(true).build())
