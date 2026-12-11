@@ -45,7 +45,46 @@ public class AgentProperties {
             c.getModel().setApiKey(p.getProperty("wealth.agent.model.api-key", ""));
             c.getModel().setName(p.getProperty("wealth.agent.model.name", ""));
         }
+        applyEnv(c);
         return c;
+    }
+
+    /**
+     * 环境变量覆盖：与 Spring Boot 的宽松绑定同名（去掉横线、全大写），设置了的才覆盖配置文件里的值。
+     * 服务本身由 Spring 绑定配置，规则相同；这里让评测程序和启动脚本的行为与服务保持一致，
+     * 修改模型参数后不必重新打包。变量名见 scripts/start.local.example.ps1。
+     */
+    private static void applyEnv(AgentProperties c) {
+        String v;
+        if ((v = env("WEALTH_AGENT_MCPURL")) != null) {
+            c.setMcpUrl(v);
+        }
+        if ((v = env("WEALTH_AGENT_SKILLDIR")) != null) {
+            c.setSkillDir(v);
+        }
+        if ((v = env("WEALTH_AGENT_DATADIR")) != null) {
+            c.setDataDir(v);
+        }
+        if ((v = env("WEALTH_AGENT_RECORDDB")) != null) {
+            c.setRecordDb(v);
+        }
+        if ((v = env("WEALTH_AGENT_ROUTEJUDGE")) != null) {
+            c.setRouteJudge(!"false".equalsIgnoreCase(v));
+        }
+        if ((v = env("WEALTH_AGENT_MODEL_BASEURL")) != null) {
+            c.getModel().setBaseUrl(v);
+        }
+        if ((v = env("WEALTH_AGENT_MODEL_APIKEY")) != null) {
+            c.getModel().setApiKey(v);
+        }
+        if ((v = env("WEALTH_AGENT_MODEL_NAME")) != null) {
+            c.getModel().setName(v);
+        }
+    }
+
+    private static String env(String name) {
+        String v = System.getenv(name);
+        return v == null || v.isBlank() ? null : v.trim();
     }
 
     /**

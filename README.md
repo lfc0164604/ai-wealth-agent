@@ -16,7 +16,7 @@
 
 ## 二、快速启动
 
-所有配置都写在两个服务各自的 `src/main/resources/application.yml` 中，不使用环境变量。
+配置默认写在两个服务各自的 `src/main/resources/application.yml` 中；需要经常改动的模型参数可以放在启动脚本 `scripts\start.local.ps1` 里，通过环境变量覆盖（见“用启动脚本启动”）。
 
 ```powershell
 # 1. 构建（首次需联网拉取依赖，之后可加 -o 离线）
@@ -31,6 +31,21 @@ java -jar wealth-agent\target\wealth-agent-1.0.0-SNAPSHOT-exec.jar
 # 3. 接口冒烟（9 项检查）
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-api.ps1
 ```
+
+### 用启动脚本启动（推荐）
+
+```powershell
+# 复制本机参数模板并填写模型密钥（只需做一次）
+copy scripts\start.local.example.ps1 scripts\start.local.ps1
+# 启动两个服务；加 -Build 会先打包
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Build
+# 只启动智能体服务
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Service agent
+```
+
+`scripts\start.local.ps1` 里设置的环境变量会覆盖 `application.yml` 中的同名配置（服务由 Spring 读取，评测程序和单元测试读取同一组变量），所以修改模型名、密钥等参数后重启即可生效，不需要重新打包。该文件含模型密钥，已在 `.gitignore` 中排除，不会提交；`start.local.example.ps1` 是不含密钥的模板。没有设置的环境变量继续使用 `application.yml` 中的值，因此在 IDEA 中直接启动服务的方式不受影响。
+
+可用环境变量：`WEALTH_AGENT_MODE`、`WEALTH_AGENT_MODEL_BASEURL`、`WEALTH_AGENT_MODEL_NAME`、`WEALTH_AGENT_MODEL_APIKEY`、`WEALTH_AGENT_ROUTEJUDGE`、`WEALTH_AGENT_MCPURL`。
 
 **路径规则**：配置中的路径均为相对路径（`./data`、`./skills`、`./data/runtime/xxx.db`），先按启动时的工作目录解析；若工作目录是模块目录（IDEA、Maven 的默认行为），而路径的第一级目录只存在于工程根目录下，则自动改按工程根目录解析。产品词典为空时服务直接启动失败，不会带着空数据对外服务。
 
@@ -59,7 +74,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-api.ps1
 
 MCP 服务的配置在 `wealth-mcp-server/src/main/resources/application.yml`：`wealth.mcp.data-dir`（默认 `./data`）、`wealth.mcp.audit-db`（默认 `./data/runtime/mcp-audit.db`）。
 
-注意：`api-key` 只写在本地配置文件里，不要提交到 Git 仓库（本地用 `git update-index --skip-worktree` 把该文件排除在提交之外，仓库中的版本密钥为空）。
+注意：`api-key` 只写在本地配置文件或 `scripts\start.local.ps1` 里，不要提交到 Git 仓库（这两个文件都已被排除在提交之外，仓库中的版本密钥为空）。
 
 ## 四、对外接口
 

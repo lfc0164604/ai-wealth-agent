@@ -11,3 +11,6 @@ target/
 .idea/
 *.iml
 .vscode/
+
+# 本机的启动参数（含模型密钥），不提交
+scripts/start.local.ps1

@@ -1,0 +1,19 @@
+# Local settings for the start script. Copy this file to start.local.ps1 and fill in your values.
+# start.local.ps1 holds the model key and is not committed to Git.
+#
+# These values override application.yml. Change them here and restart the services;
+# no repackaging is needed. A variable that is commented out or empty keeps the value from application.yml.
+
+# Agent mode: auto (llm when a key is present), llm, or offline
+$Env:WEALTH_AGENT_MODE = "auto"
+
+# Model settings (OpenAI-compatible endpoint)
+$Env:WEALTH_AGENT_MODEL_BASEURL = "https://open.bigmodel.cn/api/paas/v4"
+$Env:WEALTH_AGENT_MODEL_NAME = "GLM-5.3-Flash"
+$Env:WEALTH_AGENT_MODEL_APIKEY = ""
+
+# Let the model pick the intent when the rules are unsure (default true)
+# $Env:WEALTH_AGENT_ROUTEJUDGE = "true"
+
+# MCP server (default http://127.0.0.1:8081/mcp)
+# $Env:WEALTH_AGENT_MCPURL = "http://127.0.0.1:8081/mcp"
