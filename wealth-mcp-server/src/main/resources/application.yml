@@ -41,6 +41,6 @@ wealth:
       # 关键词（BM25）原始得分低于该值的片段视为关键词没有命中，去掉只靠“怎么”“什么”这类词命中的结果
       min-bm25-score: 3.0
       # 关键词原始得分达到该值的片段视为强命中，不受向量相似度阈值限制
-      strong-bm25-score: 10.0
+      strong-bm25-score: 1000
       # 文档向量缓存（首次启动调用嵌入接口生成，之后重启直接读取）
       vector-cache: ./data/runtime/kb-vectors.json
